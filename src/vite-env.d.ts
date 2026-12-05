@@ -14,5 +14,6 @@ interface ImportMetaEnv {
   // Emulator
   readonly VITE_USE_FIREBASE_EMULATOR?: 'true' | 'false';
   readonly VITE_FIREBASE_EMULATOR_HOST?: string;
-  readonly VITE_FIREBASE_EMULATOR_PORT?: string;
+  readonly VITE_FIREBASE_FIRESTORE_EMULATOR_PORT?: string;
+  readonly VITE_FIREBASE_FUNCTIONS_EMULATOR_PORT?: string;
 }

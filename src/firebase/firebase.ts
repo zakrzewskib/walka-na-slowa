@@ -40,11 +40,11 @@ if (
   !globalThis.__firestoreEmulatorConnected
 ) {
   const host = import.meta.env.VITE_FIREBASE_EMULATOR_HOST ?? '127.0.0.1';
-  const port = Number(import.meta.env.VITE_FIREBASE_EMULATOR_PORT ?? 8080);
+  const port = Number(import.meta.env.VITE_FIREBASE_FIRESTORE_EMULATOR_PORT ?? 8080);
 
   if (!Number.isInteger(port) || port <= 0 || port > 65535) {
     throw new Error(
-      `Invalid VITE_FIREBASE_EMULATOR_PORT: ${import.meta.env.VITE_FIREBASE_EMULATOR_PORT}`,
+      `Invalid VITE_FIREBASE_FIRESTORE_EMULATOR_PORT: ${import.meta.env.VITE_FIREBASE_FIRESTORE_EMULATOR_PORT}`,
     );
   }
 
@@ -60,11 +60,11 @@ if (
   !globalThis.__functionsEmulatorConnected
 ) {
   const host = import.meta.env.VITE_FIREBASE_EMULATOR_HOST ?? '127.0.0.1';
-  const port = Number(import.meta.env.VITE_FIREBASE_EMULATOR_PORT ?? 5001);
+  const port = Number(import.meta.env.VITE_FIREBASE_FUNCTIONS_EMULATOR_PORT ?? 5001);
 
   if (!Number.isInteger(port) || port <= 0 || port > 65535) {
     throw new Error(
-      `Invalid VITE_FIREBASE_EMULATOR_PORT: ${import.meta.env.VITE_FIREBASE_EMULATOR_PORT}`,
+      `Invalid VITE_FIREBASE_FUNCTIONS_EMULATOR_PORT: ${import.meta.env.VITE_FIREBASE_FUNCTIONS_EMULATOR_PORT}`,
     );
   }
 
