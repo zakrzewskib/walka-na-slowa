@@ -86,8 +86,9 @@ export const CreateGameDialog = () => {
                   onCopy={(e) => {
                     // Overwrite copy functionality to get for LALKA instead L A L K A
                     e.preventDefault();
-                    e.clipboardData.setData('text/plain', correctWord);
+                    e.clipboardData.setData('text/plain', correctWord.toUpperCase());
                   }}
+                  aria-label={correctWord}
                 >
                   {correctWord
                     .toUpperCase()
