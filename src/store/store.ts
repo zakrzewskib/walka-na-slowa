@@ -26,7 +26,7 @@ export const useAppStore = create<AppState>()(
         if (error || !state?.gameId) return;
 
         // loadGame sets state to the new game
-        state.loadGame(state.gameId).catch((error: Error) => {
+        state.loadGame(state.gameId).catch((error) => {
           logger.error('Store: Could not load game on rehydrate', error);
 
           useAppStore.setState({

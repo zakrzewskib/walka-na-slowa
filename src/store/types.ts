@@ -6,11 +6,10 @@ export interface GameSlice {
   gameMode: GameMode;
   gameResult: GameResult;
   gameStatus: GameStatus;
+  gameError: string | null;
   createGame: (gameMode: GameMode) => Promise<void>;
   loadGame: (gameId: string) => Promise<void>;
   surrenderGame: () => Promise<void>;
-
-  gameError: string | null;
 }
 
 export interface GuessSlice {
