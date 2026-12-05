@@ -497,7 +497,7 @@ describe('surrenderGame', () => {
       const state = useAppStore.getState();
       expect(state.gameResult).toBeNull();
       expect(state.gameStatus).toBeNull();
-      expect(state.getGameError).toBeNull();
+      expect(state.gameError).toBeNull();
     });
 
     it('rejects and leaves the state untouched when firebase fails', async () => {

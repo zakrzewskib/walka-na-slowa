@@ -15,12 +15,12 @@ export const createGameSlice: StateCreator<AppState, StoreMutators, [], GameSlic
   gameMode: 'versus',
   gameResult: null,
   gameStatus: null,
-  getGameError: null,
+  gameError: null,
 
   createGame: async (gameMode: GameMode) => {
     set({
       gameId: '',
-      getGameError: null,
+      gameError: null,
       gameStatus: null,
       gameResult: null,
     });
@@ -49,7 +49,7 @@ export const createGameSlice: StateCreator<AppState, StoreMutators, [], GameSlic
       gameId,
       currentGuess: '',
       ...game,
-      getGameError: null,
+      gameError: null,
     });
   },
 
@@ -81,7 +81,7 @@ export const createGameSlice: StateCreator<AppState, StoreMutators, [], GameSlic
           gameStatus: null,
           gameResult: null,
           currentGuess: '',
-          getGameError: 'Nie udało się zakończyć: gry nie odnaleziono. Proszę stworzyć nową grę.',
+          gameError: 'Nie udało się zakończyć: gry nie odnaleziono. Proszę stworzyć nową grę.',
         });
       }
 

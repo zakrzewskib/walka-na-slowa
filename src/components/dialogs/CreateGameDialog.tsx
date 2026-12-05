@@ -12,7 +12,7 @@ export const CreateGameDialog = () => {
   const gameResult = useAppStore((state) => state.gameResult);
   const createGame = useAppStore((state) => state.createGame);
   const correctWord = useAppStore((state) => state.correctWord);
-  const getGameError = useAppStore((state) => state.getGameError);
+  const gameError = useAppStore((state) => state.gameError);
 
   const [pendingMode, setPendingMode] = useState<GameMode | null>(null);
   const [error, setError] = useState('');
@@ -60,7 +60,7 @@ export const CreateGameDialog = () => {
             <Dialog.Header>
               <Dialog.Title>
                 {/* todo: Add Szukanie przeciwnika text */}
-                {!gameId || getGameError || error
+                {!gameId || gameError || error
                   ? 'Rozpocznij grę'
                   : gameResultToText(gameResult, CURRENT_USER_ID, ENEMY_USER_ID)}
               </Dialog.Title>
@@ -72,14 +72,14 @@ export const CreateGameDialog = () => {
               </Dialog.Body>
             )}
 
-            {getGameError && (
+            {gameError && (
               <Dialog.Body>
-                <ErrorAlert text={getGameError} />
+                <ErrorAlert text={gameError} />
               </Dialog.Body>
             )}
 
             {/* todo: Do not display this when there is no game */}
-            {gameId && !getGameError && !error && gameStatus === 'finished' && (
+            {gameId && !gameError && !error && gameStatus === 'finished' && (
               <Dialog.Body display="flex" flexDir="column" alignItems="center">
                 <Text mb="1">Poprawne słowo to:</Text>
                 <HStack

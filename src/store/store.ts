@@ -30,8 +30,7 @@ export const useAppStore = create<AppState>()(
           logger.error('Store: Could not load game on rehydrate', error);
 
           useAppStore.setState({
-            getGameError:
-              'Nie udało się wczytać gry. Proszę stworzyć nową grę lub odświeżyć stronę.',
+            gameError: 'Nie udało się wczytać gry. Proszę stworzyć nową grę lub odświeżyć stronę.',
           });
         });
       },

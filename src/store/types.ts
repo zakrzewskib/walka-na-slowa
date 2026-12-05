@@ -10,7 +10,7 @@ export interface GameSlice {
   loadGame: (gameId: string) => Promise<void>;
   surrenderGame: () => Promise<void>;
 
-  getGameError: string | null;
+  gameError: string | null;
 }
 
 export interface GuessSlice {
