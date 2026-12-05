@@ -32,6 +32,7 @@ export const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app);
 
 // VITE_USE_FIREBASE_EMULATOR is set to true in CI pipeline.
+// VITE_USE_FIREBASE_EMULATOR is set to true in dev:emulators - for local development
 // Must run right after getFirestore() and before anything uses `db`.
 
 // firestoreEmulator
