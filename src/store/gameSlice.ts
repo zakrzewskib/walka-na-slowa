@@ -80,9 +80,11 @@ export const createGameSlice: StateCreator<AppState, StoreMutators, [], GameSlic
           gameStatus: null,
           gameResult: null,
           currentGuess: '',
-          getGameError: null,
+          getGameError: 'Nie udało się zakończyć: gry nie odnaleziono. Proszę stworzyć nową grę.',
         });
       }
+
+      throw err;
     }
   },
 });
