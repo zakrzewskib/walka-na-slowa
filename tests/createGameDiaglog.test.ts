@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { gameResultToText } from '../src/components/dialogs/CreateGameDialog.utils';
 import { CURRENT_USER_ID, ENEMY_USER_ID } from '../src/constants';
 import type { GameResult } from '../src/types';
-import { gameResultToText } from '../src/utils';
 
 describe('gameResultToText', () => {
   describe('without a result', () => {

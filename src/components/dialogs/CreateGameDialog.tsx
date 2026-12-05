@@ -3,8 +3,8 @@ import { useState } from 'react';
 import { CURRENT_USER_ID, ENEMY_USER_ID } from '../../constants';
 import { useAppStore } from '../../store/store';
 import type { GameMode } from '../../types';
-import { gameResultToText } from '../../utils';
 import { ErrorAlert } from '../alerts/ErrorAlert';
+import { gameResultToText } from './CreateGameDialog.utils';
 
 export const CreateGameDialog = () => {
   const gameStatus = useAppStore((state) => state.gameStatus);
@@ -17,7 +17,9 @@ export const CreateGameDialog = () => {
   const [pendingMode, setPendingMode] = useState<GameMode | null>(null);
   const [error, setError] = useState('');
 
+  const visibleResult = !gameId || gameError || error ? null : gameResult;
   const isOpen = gameStatus == 'waiting_for_opponent' || !gameStatus || gameStatus === 'finished';
+  const isGameFinished = gameId && !gameError && !error && gameStatus === 'finished';
 
   async function handleCreateGame(gameMode: GameMode) {
     setPendingMode(gameMode);
@@ -60,9 +62,7 @@ export const CreateGameDialog = () => {
             <Dialog.Header>
               <Dialog.Title>
                 {/* todo: Add Szukanie przeciwnika text */}
-                {!gameId || gameError || error
-                  ? 'Rozpocznij grę'
-                  : gameResultToText(gameResult, CURRENT_USER_ID, ENEMY_USER_ID)}
+                {gameResultToText(visibleResult, CURRENT_USER_ID, ENEMY_USER_ID)}
               </Dialog.Title>
             </Dialog.Header>
 
@@ -78,8 +78,7 @@ export const CreateGameDialog = () => {
               </Dialog.Body>
             )}
 
-            {/* todo: Do not display this when there is no game */}
-            {gameId && !gameError && !error && gameStatus === 'finished' && (
+            {isGameFinished && (
               <Dialog.Body display="flex" flexDir="column" alignItems="center">
                 <Text mb="1">Poprawne słowo to:</Text>
                 <HStack
