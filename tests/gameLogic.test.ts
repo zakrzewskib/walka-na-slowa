@@ -1,6 +1,7 @@
 import { CURRENT_USER_ID, ENEMY_USER_ID, WORDS_LENGTH } from '../src/constants';
-import { HARDCODED_CORRECT_WORD } from '../src/firebase/games';
 import { getGameResult, getWordResult } from '../src/utils/gameLogic';
+
+const HARDCODED_CORRECT_WORD = 'LALKA';
 
 describe('getWordResult', () => {
   const green = { exists: true, correctPlace: true };
