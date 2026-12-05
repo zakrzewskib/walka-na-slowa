@@ -15,8 +15,7 @@ import { logger } from '../logger/logger';
 import type { Game, GameMode, GameResult, GameStatus, Guess, GuessSubmit } from '../types';
 import { getGameResult, getWordResult } from '../utils/gameLogic';
 import { db } from './firebase';
-
-export const HARDCODED_CORRECT_WORD = 'LALKA'; // todo: Add choosing correct word in the backend
+import { getCorrectWord } from './functions/client';
 
 type FirebaseWriteReadTimeStamp = FieldValue | Timestamp;
 
@@ -28,13 +27,22 @@ export interface GameDTO extends Game {
 const gamesCollection = collection(db, 'games') as CollectionReference<GameDTO>;
 
 export async function firebaseCreateGame(mode: GameMode): Promise<GameDTO> {
+  let correctWord: string;
+
+  try {
+    correctWord = await getCorrectWord();
+  } catch (error) {
+    logger.error('Error fetching correct word', error);
+    throw error;
+  }
+
   // Omit id to autogenerate it
   const newGame: Omit<GameDTO, 'id'> = {
     playerIds: [CURRENT_USER_ID],
     gameMode: mode,
     gameStatus: mode === 'solo' ? 'in_progress' : 'waiting_for_opponent',
     gameResult: null,
-    correctWord: HARDCODED_CORRECT_WORD,
+    correctWord,
     guesses: [],
     createdAt: serverTimestamp(),
   };
@@ -125,7 +133,7 @@ export async function firebaseGetGame(gameId: string): Promise<GameDTO> {
     logger.debug('Game loaded', { gameId, game });
     return game;
   } catch (error) {
-    logger.error('Error creating game', { gameId, error });
+    logger.error('Error getting game', { gameId, error });
     throw error;
   }
 }

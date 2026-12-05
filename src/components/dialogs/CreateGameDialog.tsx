@@ -1,21 +1,26 @@
-import { Button, Dialog, HStack, Portal, Stack, Text, VStack } from '@chakra-ui/react';
+import { Button, Dialog, Portal, Stack, VStack } from '@chakra-ui/react';
 import { useState } from 'react';
 import { CURRENT_USER_ID, ENEMY_USER_ID } from '../../constants';
 import { useAppStore } from '../../store/store';
 import type { GameMode } from '../../types';
-import { gameResultToText } from '../../utils';
 import { ErrorAlert } from '../alerts/ErrorAlert';
+import { CorrectWord } from '../CorrectWord';
+import { gameResultToText } from './CreateGameDialog.utils';
 
 export const CreateGameDialog = () => {
   const gameStatus = useAppStore((state) => state.gameStatus);
+  const gameId = useAppStore((state) => state.gameId);
   const gameResult = useAppStore((state) => state.gameResult);
   const createGame = useAppStore((state) => state.createGame);
-  const correctWord = useAppStore((state) => state.correctWord);
+
+  const gameError = useAppStore((state) => state.gameError);
 
   const [pendingMode, setPendingMode] = useState<GameMode | null>(null);
   const [error, setError] = useState('');
 
+  const visibleResult = !gameId || gameError || error ? null : gameResult;
   const isOpen = gameStatus == 'waiting_for_opponent' || !gameStatus || gameStatus === 'finished';
+  const isGameFinished = gameId && !gameError && !error && gameStatus === 'finished';
 
   async function handleCreateGame(gameMode: GameMode) {
     setPendingMode(gameMode);
@@ -58,7 +63,7 @@ export const CreateGameDialog = () => {
             <Dialog.Header>
               <Dialog.Title>
                 {/* todo: Add Szukanie przeciwnika text */}
-                {gameResultToText(gameResult, CURRENT_USER_ID, ENEMY_USER_ID)}
+                {gameResultToText(visibleResult, CURRENT_USER_ID, ENEMY_USER_ID)}
               </Dialog.Title>
             </Dialog.Header>
 
@@ -68,28 +73,13 @@ export const CreateGameDialog = () => {
               </Dialog.Body>
             )}
 
-            {gameStatus === 'finished' && (
-              <Dialog.Body display="flex" flexDir="column" alignItems="center">
-                <Text mb="1">Poprawne słowo to:</Text>
-                <HStack gap="1">
-                  {correctWord.split('').map((letter) => (
-                    <HStack
-                      fontSize="24px"
-                      fontWeight="bolder"
-                      backgroundColor="green.500"
-                      color="white"
-                      height="48px"
-                      width="48px"
-                      alignItems="center"
-                      justifyContent="center"
-                      rounded="sm"
-                    >
-                      {letter}
-                    </HStack>
-                  ))}
-                </HStack>
+            {gameError && (
+              <Dialog.Body>
+                <ErrorAlert text={gameError} />
               </Dialog.Body>
             )}
+
+            {isGameFinished && <CorrectWord />}
 
             <Dialog.Footer justifyContent="center">
               <VStack>
