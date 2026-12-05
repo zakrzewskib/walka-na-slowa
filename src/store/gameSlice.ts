@@ -19,6 +19,7 @@ export const createGameSlice: StateCreator<AppState, StoreMutators, [], GameSlic
 
   createGame: async (gameMode: GameMode) => {
     set({
+      gameId: '',
       getGameError: null,
       gameStatus: null,
       gameResult: null,
