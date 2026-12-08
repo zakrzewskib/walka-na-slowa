@@ -74,20 +74,21 @@ beforeEach(() => {
     guess: makeGuess('ABCDE'),
     gameResult: null,
     gameStatus: null,
+    correctWord: null,
   });
   resetStore();
 });
 
 // todo: Add tests depending on the game mode
 describe('createGame', () => {
-  it('stores the id returned by firebase and the correct word', async () => {
+  it('stores the id returned by firebase', async () => {
     vi.mocked(firebaseCreateGame).mockResolvedValue(makeSoloGame());
 
     await useAppStore.getState().createGame('solo');
 
     const { gameId, correctWord, guesses } = useAppStore.getState();
     expect(gameId).toBe('game-123');
-    expect(correctWord).toBe('LALKA');
+    expect(correctWord).toBe('');
     expect(guesses).toEqual([]);
   });
 
@@ -187,6 +188,7 @@ describe('submitGuess', () => {
         guess: makeGuess('LALKA'),
         gameResult: { mode: 'versus', winnerId: 'test-user' },
         gameStatus: 'finished',
+        correctWord: 'LALKA',
       });
 
       await useAppStore.getState().submitGuess(makeSubmit('LALKA'));
@@ -199,6 +201,7 @@ describe('submitGuess', () => {
         guess: makeGuess('BRTGW'),
         gameResult: { mode: 'versus', winnerId: null },
         gameStatus: 'finished',
+        correctWord: 'LALKA',
       });
 
       await useAppStore.getState().submitGuess(makeSubmit('BRTGW'));
@@ -215,6 +218,7 @@ describe('submitGuess', () => {
         guess: makeGuess('LALKA'),
         gameResult: { mode: 'solo', outcome: 'won' },
         gameStatus: 'finished',
+        correctWord: 'LALKA',
       });
 
       await useAppStore.getState().submitGuess(makeSubmit('LALKA'));
@@ -227,6 +231,7 @@ describe('submitGuess', () => {
         guess: makeGuess('BRTGW'),
         gameResult: null,
         gameStatus: 'in_progress',
+        correctWord: null,
       });
 
       await useAppStore.getState().submitGuess(makeSubmit('BRTGW'));
@@ -239,6 +244,7 @@ describe('submitGuess', () => {
         guess: makeGuess('LALKA'),
         gameResult: { mode: 'solo', outcome: 'won' },
         gameStatus: 'finished',
+        correctWord: 'LALKA',
       });
 
       await useAppStore.getState().submitGuess(makeSubmit('LALKA'));
@@ -266,11 +272,13 @@ describe('submitGuess', () => {
           guess: makeGuess('BRTGW'),
           gameResult: null,
           gameStatus: 'in_progress',
+          correctWord: 'LALKA',
         })
         .mockResolvedValueOnce({
           guess: makeGuess('LALKA'),
           gameResult: { mode: 'solo', outcome: 'won' },
           gameStatus: 'finished',
+          correctWord: 'LALKA',
         });
 
       await useAppStore.getState().submitGuess(makeSubmit('BRTGW'));
@@ -285,6 +293,7 @@ describe('submitGuess', () => {
         guess: makeGuess('BRTGW'),
         gameResult: null,
         gameStatus: 'in_progress',
+        correctWord: null,
       });
 
       await useAppStore.getState().submitGuess(makeSubmit('BRTGW'));
@@ -304,7 +313,12 @@ describe('submitGuess', () => {
 
       expect(useAppStore.getState().isSubmittingGuess).toBe(true);
 
-      resolveSubmit({ guess: makeGuess('BRTGW'), gameResult: null, gameStatus: 'in_progress' });
+      resolveSubmit({
+        guess: makeGuess('BRTGW'),
+        gameResult: null,
+        gameStatus: 'in_progress',
+        correctWord: 'LALKA',
+      });
       await pending;
 
       expect(useAppStore.getState().isSubmittingGuess).toBe(false);
@@ -332,6 +346,7 @@ describe('submitGuess', () => {
           guess: makeGuess('BRTGW'),
           gameResult: null,
           gameStatus: 'in_progress',
+          correctWord: 'LALKA',
         });
 
       await expect(useAppStore.getState().submitGuess(makeSubmit('BRTGW'))).rejects.toThrow();
@@ -358,7 +373,12 @@ describe('submitGuess', () => {
       // the ignored call must not reset the flag of the request that is still running
       expect(useAppStore.getState().isSubmittingGuess).toBe(true);
 
-      resolveFirst({ guess: makeGuess('BRTGW'), gameResult: null, gameStatus: 'in_progress' });
+      resolveFirst({
+        guess: makeGuess('BRTGW'),
+        gameResult: null,
+        gameStatus: 'in_progress',
+        correctWord: 'LALKA',
+      });
       await first;
 
       expect(useAppStore.getState().guesses.map((g) => g.value)).toEqual(['BRTGW']);
@@ -563,6 +583,7 @@ describe('persistence', () => {
     const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}');
 
     expect(stored.state).toEqual({
+      correctWord: 'LALKA',
       gameId: 'game-123',
       gameMode: 'solo',
       gameResult: null,
