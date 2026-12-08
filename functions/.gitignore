@@ -10,3 +10,4 @@ node_modules/
 *.local
 
 words.txt
+all_words.txt

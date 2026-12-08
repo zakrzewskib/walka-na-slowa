@@ -40,12 +40,23 @@ if (!getApps().length) initializeApp();
 // todo: Add caching
 type Words = { list: string[]; set: Set<string>; loadedAt: number };
 
-async function getWords(): Promise<Words> {
-  const snap = await getFirestore().doc('config/words').get();
+async function getAnswers(): Promise<Words> {
+  const snap = await getFirestore().doc('config/answers').get();
+  if (!snap.exists) throw new HttpsError('not-found', 'Could not get answers list');
+
+  const raw = snap.data()?.list as string[] | undefined;
+  if (!raw?.length) throw new HttpsError('failed-precondition', 'Answers list is empty');
+
+  const list = raw.map((w) => w.toUpperCase());
+  return { list, set: new Set(list), loadedAt: Date.now() };
+}
+
+async function getAllWords(): Promise<Words> {
+  const snap = await getFirestore().doc('config/allWords').get();
   if (!snap.exists) throw new HttpsError('not-found', 'Could not get words list');
 
   const raw = snap.data()?.list as string[] | undefined;
-  if (!raw?.length) throw new HttpsError('failed-precondition', 'Word list is empty');
+  if (!raw?.length) throw new HttpsError('failed-precondition', 'All words list is empty');
 
   const list = raw.map((w) => w.toUpperCase());
   return { list, set: new Set(list), loadedAt: Date.now() };
@@ -63,7 +74,7 @@ export const createGame = onCall(async (request) => {
     throw new HttpsError('invalid-argument', 'userId is required');
   }
 
-  const { list } = await getWords();
+  const { list } = await getAnswers();
   const correctWord = list[Math.floor(Math.random() * list.length)];
 
   const db = getFirestore();
@@ -107,7 +118,7 @@ export const submitGuess = onCall(async (request) => {
 
   // validation if is polish word
   // todo: Add bigger polish word list
-  const { set } = await getWords();
+  const { set } = await getAllWords();
 
   if (!set.has(value)) {
     throw new HttpsError('invalid-argument', 'Word not in list');

@@ -9,8 +9,8 @@ process.env.FIRESTORE_EMULATOR_HOST ??= `${host}:${port}`;
 
 const { values: args } = parseArgs({
   options: {
-    test: { type: 'boolean' }, // 3 words, for e2e/CI
-    file: { type: 'string' }, // words file
+    test: { type: 'boolean' },
+    file: { type: 'boolean' },
     project: { type: 'string' },
   },
 });
@@ -25,11 +25,15 @@ function readWords(path: string): string[] {
 }
 
 async function seed() {
-  let list: string[];
+  let answers: string[];
+  let allWords: string[];
+
   if (args.test) {
-    list = ['LALKA', 'HOTEL', 'FLESZ'];
+    answers = ['LALKA', 'HOTEL', 'FLESZ'];
+    allWords = answers;
   } else if (args.file) {
-    list = readWords(args.file);
+    answers = readWords('assets/words.txt');
+    allWords = readWords('assets/all_words.txt');
   } else {
     throw new Error('Use --test or --file <path>');
   }
@@ -40,9 +44,14 @@ async function seed() {
   const app = getApps().length ? getApp() : initializeApp({ projectId });
   const db = getFirestore(app);
 
-  const ref = db.doc('config/words');
-  await ref.set({ list, seededAt: new Date() });
-  console.log(`Seeded ${list.length} words to config/words`);
+  const answersRef = db.doc('config/answers');
+  const allWordsRef = db.doc('config/allWords');
+
+  await answersRef.set({ list: answers, seededAt: new Date() });
+  await allWordsRef.set({ list: allWords, seededAt: new Date() });
+
+  console.log(`Seeded ${answers.length} words to config/answers`);
+  console.log(`Seeded ${allWords.length} words to config/allWords`);
 }
 
 seed().catch((e) => {

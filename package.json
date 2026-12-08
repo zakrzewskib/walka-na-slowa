@@ -29,7 +29,7 @@
     "test:e2e:interactive": "pnpm run functions:build:once && cross-env VITE_USE_FIREBASE_EMULATOR=true VITE_FIREBASE_PROJECT_ID=demo-walka-na-slowa firebase emulators:exec --project demo-walka-na-slowa \"pnpm seed:test && pnpm run e2e:ci:open\"",
     "seed": "pnpm --dir functions exec tsx scripts/seed.ts",
     "seed:test": "pnpm seed --test --project walka-na-slowa",
-    "seed:dev": "pnpm seed --project walka-na-slowa --file assets/words.txt",
+    "seed:dev": "pnpm seed --project walka-na-slowa --file",
     "emulators:export": "firebase emulators:export ./emulator-data --force"
   },
   "dependencies": {

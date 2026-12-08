@@ -141,3 +141,11 @@ firebase deploy --only functions
 ```
 
 and set your plan to Blaze pay-as-you-go
+
+## Info
+
+5 letter polish words:
+
+- https://github.com/MarekRudzki/Slowotok/blob/master/assets/5_letter_words.txt
+- https://github.com/bthink/polishWordle/blob/main/src/assets/common_words_array.ts
+- https://github.com/MarekRudzki/Slowotok/blob/master/assets/all_words.txt
