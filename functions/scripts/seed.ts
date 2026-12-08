@@ -32,7 +32,7 @@ async function seed() {
     answers = ['LALKA', 'HOTEL', 'FLESZ'];
     allWords = answers;
   } else if (args.file) {
-    answers = readWords('assets/words.txt');
+    answers = readWords('assets/answers.txt');
     allWords = readWords('assets/all_words.txt');
   } else {
     throw new Error('Use --test or --file <path>');
