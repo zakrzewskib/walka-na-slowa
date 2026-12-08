@@ -75,6 +75,9 @@ jobs:
       - name: Run tests
         run: pnpm run coverage
 
+      - name: Run rules tests
+        run: pnpm run test:rules
+
       - name: Run e2e tests
         run: pnpm run test:e2e
         env:
