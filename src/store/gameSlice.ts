@@ -29,7 +29,6 @@ export const createGameSlice: StateCreator<AppState, StoreMutators, [], GameSlic
 
     set({
       gameId: game.id,
-      correctWord: game.correctWord,
       guesses: [],
       currentGuess: '',
       gameMode: gameMode,
@@ -46,9 +45,12 @@ export const createGameSlice: StateCreator<AppState, StoreMutators, [], GameSlic
     // todo: Add loading state
     // todo: Add loading only user's guesses
     set({
-      gameId,
+      gameId: game.id,
+      guesses: [],
       currentGuess: '',
-      ...game,
+      gameMode: game.gameMode,
+      gameResult: game.gameResult,
+      gameStatus: game.gameStatus,
       gameError: null,
     });
   },

@@ -118,6 +118,20 @@ emulators data will be preserved in the emulator-data directory
 
 When you run emulators you can add data manually using ui emulator
 
+To have a words config doc run:
+
+```
+seed:dev
+```
+
+after you run dev:full
+
+To export data run:
+
+```
+emulators:export
+```
+
 ## Deployment
 
 To deploy firebase cloud functions use
