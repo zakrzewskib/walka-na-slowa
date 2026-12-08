@@ -1,7 +1,25 @@
 import { getFunctions, httpsCallable } from 'firebase/functions';
+import type { GameMode, GameResult, GameStatus, Guess, GuessSubmit } from '../../types';
 
-export async function getCorrectWord(): Promise<string> {
-  const fn = httpsCallable<void, { correctWord: string }>(getFunctions(), 'getRandomWord');
-  const { data } = await fn();
-  return data.correctWord;
+const functions = getFunctions();
+
+export async function callCreateGame(gameMode: GameMode, userId: string) {
+  const fn = httpsCallable<{ gameMode: GameMode; userId: string }, { gameId: string }>(
+    functions,
+    'createGame',
+  );
+  return (await fn({ gameMode, userId })).data;
+}
+
+export async function callSubmitGuess(gameId: string, guess: GuessSubmit) {
+  const fn = httpsCallable<
+    { gameId: string; guess: GuessSubmit },
+    {
+      guess: Guess;
+      gameResult: GameResult;
+      gameStatus: GameStatus;
+      correctWord: string | null;
+    }
+  >(functions, 'submitGuess');
+  return (await fn({ gameId, guess })).data;
 }

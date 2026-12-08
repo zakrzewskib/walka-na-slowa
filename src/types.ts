@@ -35,7 +35,7 @@ export interface Game {
   gameMode: GameMode;
   playerIds: string[];
   guesses: Guess[];
-  correctWord: string;
+  correctWord: string | null;
   gameStatus: GameStatus;
   gameResult: GameResult;
 }

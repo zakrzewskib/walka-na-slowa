@@ -1,11 +1,9 @@
 import {
-  addDoc,
   collection,
   CollectionReference,
   doc,
   FieldValue,
   getDoc,
-  runTransaction,
   serverTimestamp,
   Timestamp,
   updateDoc,
@@ -13,9 +11,8 @@ import {
 import { CURRENT_USER_ID } from '../constants';
 import { logger } from '../logger/logger';
 import type { Game, GameMode, GameResult, GameStatus, Guess, GuessSubmit } from '../types';
-import { getGameResult, getWordResult } from '../utils/gameLogic';
 import { db } from './firebase';
-import { getCorrectWord } from './functions/client';
+import { callCreateGame, callSubmitGuess } from './functions/client';
 
 type FirebaseWriteReadTimeStamp = FieldValue | Timestamp;
 
@@ -27,34 +24,12 @@ export interface GameDTO extends Game {
 const gamesCollection = collection(db, 'games') as CollectionReference<GameDTO>;
 
 export async function firebaseCreateGame(mode: GameMode): Promise<GameDTO> {
-  let correctWord: string;
-
   try {
-    correctWord = await getCorrectWord();
-  } catch (error) {
-    logger.error('Error fetching correct word', error);
-    throw error;
-  }
+    const { gameId } = await callCreateGame(mode, CURRENT_USER_ID);
+    const snap = await getDoc(doc(gamesCollection, gameId));
 
-  // Omit id to autogenerate it
-  const newGame: Omit<GameDTO, 'id'> = {
-    playerIds: [CURRENT_USER_ID],
-    gameMode: mode,
-    gameStatus: mode === 'solo' ? 'in_progress' : 'waiting_for_opponent',
-    gameResult: null,
-    correctWord,
-    guesses: [],
-    createdAt: serverTimestamp(),
-  };
-
-  try {
-    const docRef = await addDoc(gamesCollection, newGame);
-    const gameId = docRef.id;
     logger.debug('Game created', { gameId });
-    return {
-      id: gameId,
-      ...newGame,
-    };
+    return snap.data()!;
   } catch (error) {
     logger.error('Error creating game', error);
     throw error;
@@ -66,50 +41,9 @@ export async function firebaseSubmitGuess(
   guess: GuessSubmit,
 ): Promise<{ guess: Guess; gameResult: GameResult; gameStatus: GameStatus }> {
   try {
-    const gameRef = doc(gamesCollection, gameId);
+    const { guess: evaluated, gameResult, gameStatus } = await callSubmitGuess(gameId, guess);
 
-    const { evaluatedGuess, gameResult } = await runTransaction(db, async (tx) => {
-      const snapshot = await tx.get(gameRef);
-
-      if (!snapshot.exists()) {
-        throw new Error(`Game ${gameId} does not exist`);
-      }
-
-      const game = snapshot.data();
-
-      if (game.gameStatus === 'finished') {
-        throw new Error(`Game ${gameId} is already finished`);
-      }
-
-      // todo: Move evaluation to backend
-      const evaluatedGuess: Guess = {
-        ...guess,
-        evaluatedGuess: getWordResult(guess.value, game.correctWord),
-      };
-
-      // todo: Move winning logic to backend
-      const gameResult = getGameResult(
-        guess.value,
-        game.guesses.length + 1,
-        game.gameMode,
-        game.correctWord,
-      );
-
-      // One atomic write: the guess and (if the game ended) the result and status
-      tx.update(gameRef, {
-        guesses: [...game.guesses, { ...evaluatedGuess, createdAt: Timestamp.now() }],
-        ...(gameResult && { gameResult: gameResult, gameStatus: 'finished' }),
-      });
-
-      return { evaluatedGuess, gameResult };
-    });
-
-    logger.debug('Added new guess', { gameId, guess });
-    return {
-      guess: evaluatedGuess,
-      gameResult,
-      gameStatus: gameResult ? 'finished' : 'in_progress',
-    };
+    return { guess: evaluated, gameResult, gameStatus };
   } catch (error) {
     logger.error('Error adding guess', error);
     throw error;
