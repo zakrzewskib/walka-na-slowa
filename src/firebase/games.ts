@@ -39,11 +39,21 @@ export async function firebaseCreateGame(mode: GameMode): Promise<GameDTO> {
 export async function firebaseSubmitGuess(
   gameId: string,
   guess: GuessSubmit,
-): Promise<{ guess: Guess; gameResult: GameResult; gameStatus: GameStatus }> {
+): Promise<{
+  guess: Guess;
+  gameResult: GameResult;
+  gameStatus: GameStatus;
+  correctWord: string | null;
+}> {
   try {
-    const { guess: evaluated, gameResult, gameStatus } = await callSubmitGuess(gameId, guess);
+    const {
+      guess: evaluated,
+      gameResult,
+      gameStatus,
+      correctWord,
+    } = await callSubmitGuess(gameId, guess);
 
-    return { guess: evaluated, gameResult, gameStatus };
+    return { guess: evaluated, gameResult, gameStatus, correctWord };
   } catch (error) {
     logger.error('Error adding guess', error);
     throw error;

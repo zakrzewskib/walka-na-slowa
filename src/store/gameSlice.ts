@@ -46,8 +46,8 @@ export const createGameSlice: StateCreator<AppState, StoreMutators, [], GameSlic
     // todo: Add loading only user's guesses
     set({
       gameId: game.id,
-      guesses: [],
-      currentGuess: '',
+      guesses: game.guesses,
+      correctWord: game?.correctWord || '',
       gameMode: game.gameMode,
       gameResult: game.gameResult,
       gameStatus: game.gameStatus,

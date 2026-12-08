@@ -148,7 +148,12 @@ export const submitGuess = onCall(async (request) => {
     // gameResult = null if not finished
     tx.update(gameRef, {
       guesses: [...game.guesses, { ...evaluatedGuess, createdAt: now }],
-      ...(gameResult && { gameResult, gameStatus: 'finished', finishedAt: now }),
+      ...(gameResult && {
+        gameResult,
+        gameStatus: 'finished',
+        correctWord: correctWord,
+        finishedAt: now,
+      }),
     });
 
     return {
