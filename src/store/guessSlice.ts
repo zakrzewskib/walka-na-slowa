@@ -61,6 +61,7 @@ export const createGuessSlice: StateCreator<AppState, StoreMutators, [], GuessSl
         gameStatus: gameStatus,
         correctWord: correctWord ?? '',
       }));
+      // error is handled in the usage
     } finally {
       set({ isSubmittingGuess: false });
     }

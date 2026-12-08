@@ -1,6 +1,8 @@
+import type { FirebaseError } from 'firebase/app';
 import { useEffect } from 'react';
 import { v4 as uuidv4 } from 'uuid';
 import { CURRENT_USER_ID, WORD_LENGTH } from '../../constants';
+import { logger } from '../../logger/logger';
 import { useAppStore } from '../../store/store';
 import type { KeyboardKey } from '../../types';
 import { isPolishLetter } from '../Keyboard/Keyboard.utils';
@@ -52,14 +54,26 @@ async function submitCurrentGuess(): Promise<void> {
       value: currentGuess,
       userId: CURRENT_USER_ID, // todo: get from the current session
     });
-  } catch {
-    // the store already restored the word, so we only need to tell the user
-    toaster.create({
-      title: 'Błąd',
-      description: 'Nie udało się zgadnąć. Proszę spróbować później',
-      type: 'error',
-      closable: true,
-    });
+  } catch (error) {
+    logger.error('Error submitting guess', error);
+
+    const err = error as FirebaseError;
+
+    if (err.message.includes('Word not in list')) {
+      toaster.create({
+        title: 'Niepoprawne słowo',
+        description: 'Podane słowo nie znajduje się w naszym słowniku.',
+        type: 'error',
+        closable: true,
+      });
+    } else {
+      toaster.create({
+        title: 'Błąd',
+        description: 'Nie udało się zgadnąć. Proszę spróbować później',
+        type: 'error',
+        closable: true,
+      });
+    }
   }
 }
 
