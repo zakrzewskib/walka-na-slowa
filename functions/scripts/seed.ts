@@ -5,7 +5,12 @@ import { parseArgs } from 'node:util';
 
 const host = process.env.VITE_FIREBASE_EMULATOR_HOST ?? '127.0.0.1';
 const port = process.env.VITE_FIREBASE_FIRESTORE_EMULATOR_PORT ?? '8080';
-process.env.FIRESTORE_EMULATOR_HOST ??= `${host}:${port}`;
+
+if (import.meta.env.VITE_USE_FIREBASE_EMULATOR === 'true') {
+  process.env.FIRESTORE_EMULATOR_HOST ??= `${host}:${port}`;
+} else {
+  // todo: Add production seed
+}
 
 const { values: args } = parseArgs({
   options: {
@@ -15,6 +20,7 @@ const { values: args } = parseArgs({
   },
 });
 
+// todo: Validate words file (5 letters and non empty)
 function readWords(path: string): string[] {
   const all = readFileSync(path, 'utf8')
     .split(/\r?\n/)
@@ -40,7 +46,7 @@ async function seed() {
       allWords.push(answer);
     }
   } else {
-    throw new Error('Use --test or --file <path>');
+    throw new Error('Use --test or --file flag');
   }
 
   const projectId = args.project ?? process.env.GCLOUD_PROJECT;
