@@ -11,7 +11,7 @@ import { getApps, initializeApp } from 'firebase-admin/app';
 import { getFirestore, Timestamp } from 'firebase-admin/firestore';
 import { setGlobalOptions } from 'firebase-functions';
 import { HttpsError, onCall } from 'firebase-functions/https';
-import { getSoloGameResult, getWordResult } from './gameLogic';
+import { getSoloGameResult, getWordResult, WORD_LENGTH } from './gameLogic';
 
 // import {onRequest} from "firebase-functions/https";
 // import * as logger from "firebase-functions/logger";
@@ -40,6 +40,7 @@ if (!getApps().length) initializeApp();
 // todo: Add caching
 type Words = { list: string[]; set: Set<string>; loadedAt: number };
 
+// todo: Merge getAnswers and getAllWords into getWords(docId)
 async function getAnswers(): Promise<Words> {
   const snap = await getFirestore().doc('config/answers').get();
   if (!snap.exists) throw new HttpsError('not-found', 'Could not get answers list');
@@ -91,6 +92,7 @@ export const createGame = onCall(async (request) => {
     guesses: [],
     gameStatus: 'in_progress',
     gameResult: null,
+    correctWord: null,
     createdAt: Timestamp.now(),
   });
 
@@ -110,11 +112,15 @@ export const submitGuess = onCall(async (request) => {
     guess?: { id?: string; value?: string; userId?: string };
   };
 
-  if (!gameId || !guess?.id || !guess.value || !guess.userId) {
+  if (!gameId || !guess?.id || !guess?.value || !guess?.userId) {
     throw new HttpsError('invalid-argument', 'gameId and guess {id, value, userId} are required');
   }
 
   const value = guess.value.trim().toUpperCase();
+
+  if (guess.value.length !== WORD_LENGTH) {
+    throw new HttpsError('invalid-argument', 'guess does not have 5 letters');
+  }
 
   const { set } = await getAllWords();
 
@@ -174,5 +180,3 @@ export const submitGuess = onCall(async (request) => {
     };
   });
 });
-
-// seed
