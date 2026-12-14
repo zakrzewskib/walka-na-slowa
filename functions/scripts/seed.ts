@@ -34,6 +34,11 @@ async function seed() {
   } else if (args.file) {
     answers = readWords('assets/answers.txt');
     allWords = readWords('assets/all_words.txt');
+
+    // Guarantee that winning word is in all words
+    for (const answer in answers) {
+      allWords.push(answer);
+    }
   } else {
     throw new Error('Use --test or --file <path>');
   }
