@@ -1,4 +1,5 @@
 // todo: use types from main src
+// todo: Add tests
 interface LetterResult {
   value: string;
   exists: boolean;
