@@ -50,13 +50,18 @@ export const createGuessSlice: StateCreator<AppState, StoreMutators, [], GuessSl
 
     try {
       set({ isSubmittingGuess: true });
-      const { guess, gameResult, gameStatus } = await firebaseSubmitGuess(gameId, guessSubmit);
+      const { guess, gameResult, gameStatus, correctWord } = await firebaseSubmitGuess(
+        gameId,
+        guessSubmit,
+      );
       set((state) => ({
         guesses: [...state.guesses, guess],
         currentGuess: '',
         gameResult: gameResult,
         gameStatus: gameStatus,
+        correctWord: correctWord ?? '',
       }));
+      // error is handled in the usage
     } finally {
       set({ isSubmittingGuess: false });
     }

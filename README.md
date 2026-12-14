@@ -8,17 +8,12 @@ react: ^19.2.0
 
 ## Development
 
-How to start: pnpm run dev
-How to test: pnpm run test
+How to start: `pnpm run dev`
+How to test: `pnpm run test`
 
 ### Testing
 
-How to run e2e tests with firebase emulators: pnpm run test:e2e
-If you want to run only e2e tests of specific file modify your package.json:
-
-```json
-"e2e": "cypress run --spec cypress/e2e/<name>.cy.ts",
-```
+How to run e2e tests with firebase emulators: `pnpm run test:e2e`
 
 If you want to run only tests of specific file modify your package.json:
 
@@ -79,51 +74,34 @@ story-point:<value>
 5 points → 10h
 8 points → 16h
 
-## Useful links
-
-- https://stackoverflow.com/questions/8981194/changing-git-commit-message-after-push-given-that-no-one-pulled-from-remote
-
 ## Firebase guide
 
 ### Firebase emulators
 
-To run development process with emulators connected run scripts:
+To run development process with emulators connected run scripts: "emulators:start" and in parallel: "dev:emulators".
 
-```
-"emulators:start"
-```
+Important note - to have newest version possible of functions run build script inside functions dir run: (also in parallel) "functions:build"
 
-and in parallel:
+You can also use `dev:full`.
 
-```
-"dev:emulators"
-```
+Emulators data should be preserved in the emulator-data directory if not use `emulators:export`.
 
-Important note - to have newest version possible of functions run build script inside functions dir
-or run: (also in parallel)
+When you run emulators you can add data manually using ui emulator.
 
-```
-"functions:build"
-```
+To have a words config doc run `seed:dev` after you run `dev:full`
 
-You can use
+## Deployment (not started yet)
 
-```
-dev:full
-```
+To deploy firebase cloud functions use `firebase deploy --only functions` and set your plan to Blaze pay-as-you-go.
 
-script
+## Resources
 
-emulators data will be preserved in the emulator-data directory
+5 letter polish words:
 
-When you run emulators you can add data manually using ui emulator
+- https://github.com/MarekRudzki/Slowotok/blob/master/assets/5_letter_words.txt
+- https://github.com/bthink/polishWordle/blob/main/src/assets/common_words_array.ts
+- https://github.com/MarekRudzki/Slowotok/blob/master/assets/all_words.txt
 
-## Deployment
+## Useful links
 
-To deploy firebase cloud functions use
-
-```
-firebase deploy --only functions
-```
-
-and set your plan to Blaze pay-as-you-go
+- https://stackoverflow.com/questions/8981194/changing-git-commit-message-after-push-given-that-no-one-pulled-from-remote
