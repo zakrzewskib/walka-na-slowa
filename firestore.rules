@@ -11,7 +11,7 @@ service cloud.firestore {
       allow read: if true;
       allow create, delete: if false;
 
-      // Surrender game
+      // Surrender game - todo: secure surrendering game
       allow update: if resource.data.gameStatus == 'in_progress'
         && request.resource.data.gameStatus == 'finished';
     }
