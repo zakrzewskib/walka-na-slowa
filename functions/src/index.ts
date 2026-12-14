@@ -116,8 +116,6 @@ export const submitGuess = onCall(async (request) => {
 
   const value = guess.value.trim().toUpperCase();
 
-  // validation if is polish word
-  // todo: Add bigger polish word list
   const { set } = await getAllWords();
 
   if (!set.has(value)) {
