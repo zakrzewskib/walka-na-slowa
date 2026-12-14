@@ -23,6 +23,7 @@ export const createGameSlice: StateCreator<AppState, StoreMutators, [], GameSlic
       gameError: null,
       gameStatus: null,
       gameResult: null,
+      correctWord: '',
     });
 
     const game = await firebaseCreateGame(gameMode);
