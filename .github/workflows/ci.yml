@@ -78,8 +78,9 @@ jobs:
       - name: Run rules tests
         run: pnpm run test:rules
 
+      # todo: enable e2e tests
       # - name: Run e2e tests
-      #   run: pnpm run test:e2e # disable e2e tests
+      #   run: pnpm run test:e2e
       #   env:
       #     VITE_USE_FIREBASE_EMULATOR: 'true'
       #     # Dummy values: the emulator never talks to a real Firebase project.
