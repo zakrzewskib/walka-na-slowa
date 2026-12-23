@@ -6,10 +6,11 @@ import { parseArgs } from 'node:util';
 const host = process.env.VITE_FIREBASE_EMULATOR_HOST ?? '127.0.0.1';
 const port = process.env.VITE_FIREBASE_FIRESTORE_EMULATOR_PORT ?? '8080';
 
-if (import.meta.env.VITE_USE_FIREBASE_EMULATOR === 'true') {
+if (process.env.VITE_USE_FIREBASE_EMULATOR === 'true') {
   process.env.FIRESTORE_EMULATOR_HOST ??= `${host}:${port}`;
-} else {
+} else if (!process.env.FIRESTORE_EMULATOR_HOST) {
   // todo: Add production seed
+  throw new Error('Refusing to seed: no emulator configured (production seed not implemented)');
 }
 
 const { values: args } = parseArgs({
@@ -42,9 +43,7 @@ async function seed() {
     allWords = readWords('assets/all_words.txt');
 
     // Guarantee that winning word is in all words:
-    for (const answer in answers) {
-      allWords.push(answer);
-    }
+    allWords = [...new Set([...allWords, ...answers])];
   } else {
     throw new Error('Use --test or --file flag');
   }
@@ -57,6 +56,8 @@ async function seed() {
 
   const answersRef = db.doc('config/answers');
   const allWordsRef = db.doc('config/allWords');
+
+  // todo: check answers and allWords length to not exceed limit
 
   await answersRef.set({ list: answers, seededAt: new Date() });
   await allWordsRef.set({ list: allWords, seededAt: new Date() });
