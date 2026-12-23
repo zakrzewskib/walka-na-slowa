@@ -1,6 +1,6 @@
 import { Text, VStack } from '@chakra-ui/react';
 import { useShallow } from 'zustand/shallow';
-import { CURRENT_USER_ID, WORDS_LENGTH } from '../../constants';
+import { CURRENT_USER_ID, MAX_GUESSES } from '../../constants';
 import { useAppStore } from '../../store/store';
 import { WordItem } from '../WordItem';
 import { toPendingRow } from './GameBoard.utils';
@@ -23,7 +23,7 @@ export const GameBoard = ({ isPlayer, playerName }: GameBoardProps) => {
     ),
   );
 
-  const pendingRows = Array.from({ length: WORDS_LENGTH - guesses.length }, (_, i) =>
+  const pendingRows = Array.from({ length: MAX_GUESSES - guesses.length }, (_, i) =>
     toPendingRow(isPlayer && i === 0 ? currentGuess : ''),
   );
 
