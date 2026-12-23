@@ -19,6 +19,7 @@ export const useAppStore = create<AppState>()(
         gameMode: state.gameMode,
         gameStatus: state.gameStatus,
         gameResult: state.gameResult,
+        correctWord: state.correctWord,
       }),
 
       // load game after rehydrate

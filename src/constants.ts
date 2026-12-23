@@ -1,7 +1,7 @@
 import type { PolishLetter } from './types';
 
 export const WORD_LENGTH = 5;
-export const WORDS_LENGTH = 6;
+export const MAX_GUESSES = 6;
 export const HIDDEN_LETTER = '-';
 export const CURRENT_USER_ID = 'user1';
 export const ENEMY_USER_ID = 'user2';

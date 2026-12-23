@@ -1,4 +1,4 @@
-import { WORD_LENGTH, WORDS_LENGTH } from '../../src/constants';
+import { MAX_GUESSES, WORD_LENGTH } from '../../src/constants';
 import { eachRowShouldHaveCells, opponentBoard, playerBoard } from '../support/helpers';
 import { sel } from '../support/selectors';
 
@@ -36,7 +36,7 @@ describe.skip('Game Boards Display for both players', () => {
   boards.forEach(({ name, board }) => {
     describe(name, () => {
       it('displays correct number of rows', () => {
-        board().find(sel.row).should('have.length', WORDS_LENGTH);
+        board().find(sel.row).should('have.length', MAX_GUESSES);
       });
 
       it('displays correct number of cells per row', () => {
@@ -46,7 +46,7 @@ describe.skip('Game Boards Display for both players', () => {
       it('displays correct total number of cells', () => {
         board()
           .find(sel.gridCell)
-          .should('have.length', WORDS_LENGTH * WORD_LENGTH);
+          .should('have.length', MAX_GUESSES * WORD_LENGTH);
       });
     });
   });
@@ -77,7 +77,7 @@ describe('Game Boards Display for solo mode', () => {
 
   describe('player board', () => {
     it('displays correct number of rows', () => {
-      playerBoard().find(sel.row).should('have.length', WORDS_LENGTH);
+      playerBoard().find(sel.row).should('have.length', MAX_GUESSES);
     });
 
     it('displays correct number of cells per row', () => {
@@ -87,7 +87,7 @@ describe('Game Boards Display for solo mode', () => {
     it('displays correct total number of cells', () => {
       playerBoard()
         .find(sel.gridCell)
-        .should('have.length', WORDS_LENGTH * WORD_LENGTH);
+        .should('have.length', MAX_GUESSES * WORD_LENGTH);
     });
   });
 

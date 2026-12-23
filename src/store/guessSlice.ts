@@ -48,15 +48,27 @@ export const createGuessSlice: StateCreator<AppState, StoreMutators, [], GuessSl
       throw new Error('Store: gameId does not exist!');
     }
 
+    if (get().gameId !== gameId) {
+      logger.error('Store: GameId is different then stored gameId', {
+        gameId,
+      });
+      throw new Error('Store: wrong gameId');
+    }
+
     try {
       set({ isSubmittingGuess: true });
-      const { guess, gameResult, gameStatus } = await firebaseSubmitGuess(gameId, guessSubmit);
+      const { guess, gameResult, gameStatus, correctWord } = await firebaseSubmitGuess(
+        gameId,
+        guessSubmit,
+      );
       set((state) => ({
         guesses: [...state.guesses, guess],
         currentGuess: '',
         gameResult: gameResult,
         gameStatus: gameStatus,
+        correctWord: correctWord ?? '',
       }));
+      // error is handled in the usage
     } finally {
       set({ isSubmittingGuess: false });
     }

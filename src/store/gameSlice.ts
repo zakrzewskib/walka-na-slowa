@@ -23,13 +23,13 @@ export const createGameSlice: StateCreator<AppState, StoreMutators, [], GameSlic
       gameError: null,
       gameStatus: null,
       gameResult: null,
+      correctWord: '',
     });
 
     const game = await firebaseCreateGame(gameMode);
 
     set({
       gameId: game.id,
-      correctWord: game.correctWord,
       guesses: [],
       currentGuess: '',
       gameMode: gameMode,
@@ -46,9 +46,12 @@ export const createGameSlice: StateCreator<AppState, StoreMutators, [], GameSlic
     // todo: Add loading state
     // todo: Add loading only user's guesses
     set({
-      gameId,
-      currentGuess: '',
-      ...game,
+      gameId: game.id,
+      guesses: game.guesses,
+      correctWord: game?.correctWord || '',
+      gameMode: game.gameMode,
+      gameResult: game.gameResult,
+      gameStatus: game.gameStatus,
       gameError: null,
     });
   },

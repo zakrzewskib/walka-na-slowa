@@ -1,5 +1,22 @@
-import { CURRENT_USER_ID, ENEMY_USER_ID, WORDS_LENGTH } from '../constants';
-import type { EvaluatedGuess, GameMode, GameResult, LetterResult } from '../types';
+// todo: use types from main src
+// todo: Add tests
+interface LetterResult {
+  value: string;
+  exists: boolean;
+  correctPlace: boolean;
+}
+
+interface EvaluatedGuess {
+  letters: LetterResult[];
+}
+
+type GameResult =
+  | { mode: 'solo'; outcome: 'won' | 'lost' }
+  | { mode: 'versus'; winnerId: string | null }
+  | null;
+
+const MAX_GUESSES = 6;
+export const WORD_LENGTH = 5;
 
 export function getWordResult(rawGuess: string, rawCorrectWord: string): EvaluatedGuess {
   const correctWord = rawCorrectWord.toUpperCase();
@@ -45,40 +62,12 @@ export function getWordResult(rawGuess: string, rawCorrectWord: string): Evaluat
   };
 }
 
-// todo: Move to backend
-// todo: guessesLength must be of users guesses not all guesses
-export function getGameResult(
-  value: string,
-  guessesLength: number,
-  gameMode: GameMode,
-  rawCorrectWord: string,
+export function getSoloGameResult(
+  guess: string,
+  guessesCount: number,
+  correctWord: string,
 ): GameResult {
-  const correctWord = rawCorrectWord.toUpperCase();
-  const guess = value.toUpperCase();
-
-  if (gameMode === 'solo') {
-    if (guess === correctWord) {
-      return { mode: 'solo', outcome: 'won' };
-    } else if (guessesLength === WORDS_LENGTH) {
-      return { mode: 'solo', outcome: 'lost' };
-    }
-  }
-
-  if (gameMode === 'versus') {
-    if (guess === correctWord) {
-      return {
-        mode: 'versus',
-        winnerId: CURRENT_USER_ID,
-      };
-    } else if (guessesLength === WORDS_LENGTH) {
-      // todo: Add tie
-
-      return {
-        mode: 'versus',
-        winnerId: ENEMY_USER_ID,
-      };
-    }
-  }
-
+  if (guess === correctWord) return { mode: 'solo', outcome: 'won' };
+  if (guessesCount >= MAX_GUESSES) return { mode: 'solo', outcome: 'lost' };
   return null;
 }
