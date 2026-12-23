@@ -61,7 +61,7 @@ async function submitCurrentGuess(): Promise<void> {
 
     if (err.message.includes('Word not in list')) {
       toaster.create({
-        title: 'Błąd',
+        title: 'Niepoprawne słowo',
         description: 'Podane słowo nie znajduje się w naszym słowniku.',
         type: 'error',
         closable: true,
