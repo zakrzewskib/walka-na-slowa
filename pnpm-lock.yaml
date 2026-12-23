@@ -17,9 +17,6 @@ importers:
       '@emotion/react':
         specifier: ^11.14.0
         version: 11.14.0(@types/react@19.2.11)(react@19.2.4)
-      '@firebase/rules-unit-testing':
-        specifier: ^6.0.0
-        version: 6.0.0(firebase@12.19.0)
       firebase:
         specifier: ^12.19.0
         version: 12.19.0
@@ -45,6 +42,9 @@ importers:
       '@eslint/js':
         specifier: ^9.39.1
         version: 9.39.2
+      '@firebase/rules-unit-testing':
+        specifier: ^6.0.0
+        version: 6.0.0(firebase@12.19.0)
       '@testing-library/jest-dom':
         specifier: ^6.9.1
         version: 6.9.1
