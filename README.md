@@ -84,15 +84,15 @@ Important note - to have newest version possible of functions run build script i
 
 You can also use `dev:full`.
 
-Emulators data should be preserved in the emulator-data directory if not use `emulators:export`.
+Emulators data can be preserved in the emulator-data directory using `emulators:export`.
 
 When you run emulators you can add data manually using ui emulator.
 
-To have a words config doc run `seed:dev` after you run `dev:full`
+To have a words config doc run `seed:dev` after you run `dev:full`. seed:dev runs in a second terminal and needs functions/assets/answers.txt and all_words.txt, which are gitignored.
 
 ## Deployment (not started yet)
 
-To deploy firebase cloud functions use `firebase deploy --only functions` and set your plan to Blaze pay-as-you-go.
+To deploy firebase cloud functions use `deploy --only functions,firestore:rules` and set your plan to Blaze pay-as-you-go.
 
 ## Resources
 
