@@ -147,6 +147,23 @@ export const submitGuess = onCall(async (request) => {
     const game = gameSnap.data()!;
     const correctWord = (secretSnap.data()!.correctWord as string).toUpperCase();
 
+    // Guess with given id already exists in the database - return the same guess
+    const existing = game.guesses.find((g: { id: string }) => g.id === guess.id);
+    if (existing) {
+      const finished = game.gameStatus === 'finished';
+      return {
+        guess: {
+          id: existing.id,
+          userId: existing.userId,
+          value: existing.value,
+          evaluatedGuess: existing.evaluatedGuess,
+        },
+        gameResult: game.gameResult ?? null,
+        gameStatus: finished ? 'finished' : 'in_progress',
+        correctWord: finished ? correctWord : null,
+      };
+    }
+
     if (game.gameStatus === 'finished') {
       throw new HttpsError('failed-precondition', 'Game is already finished');
     }
