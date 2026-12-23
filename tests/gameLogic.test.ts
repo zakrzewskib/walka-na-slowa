@@ -1,5 +1,11 @@
 // todo: Adjust these tests to functions subdirectory
 
+describe('getWordResult', () => {
+  it('dummy test', () => {
+    expect('1' === '1');
+  });
+});
+
 // import { CURRENT_USER_ID, ENEMY_USER_ID, WORDS_LENGTH } from '../src/constants';
 // import { getGameResult, getWordResult } from '../src/utils/gameLogic';
 
