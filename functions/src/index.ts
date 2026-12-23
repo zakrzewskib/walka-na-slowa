@@ -116,15 +116,20 @@ export const submitGuess = onCall(async (request) => {
     throw new HttpsError('invalid-argument', 'gameId and guess {id, value, userId} are required');
   }
 
+  if (typeof guess.value !== 'string') {
+    throw new HttpsError('invalid-argument', 'guess is not a string');
+  }
+
   const value = guess.value.trim().toUpperCase();
 
-  if (guess.value.length !== WORD_LENGTH) {
+  if (value.length !== WORD_LENGTH) {
     throw new HttpsError('invalid-argument', 'guess does not have 5 letters');
   }
 
   const { set } = await getAllWords();
 
   if (!set.has(value)) {
+    // todo: Add more info this error
     throw new HttpsError('invalid-argument', 'Word not in list');
   }
 
