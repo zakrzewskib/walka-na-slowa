@@ -71,6 +71,14 @@ jobs:
       - name: Build app
         run: pnpm run build
 
+      # Build functions
+      - name: Build functions
+        run: pnpm run functions:build:once
+        env:
+          VITE_USE_FIREBASE_EMULATOR: 'true'
+          VITE_FIREBASE_PROJECT_ID: demo-walka-na-slowa
+          VITE_FIREBASE_AUTH_DOMAIN: demo-walka-na-slowa.firebaseapp.com
+
       # Tests
       - name: Run tests
         run: pnpm run coverage
