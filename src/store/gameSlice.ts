@@ -12,7 +12,7 @@ export const createGameSlice: StateCreator<AppState, StoreMutators, [], GameSlic
   // todo: Think if it should be a game object
   gameId: '',
   correctWord: '',
-  gameMode: 'versus',
+  gameMode: 'solo',
   gameResult: null,
   gameStatus: null,
   gameError: null,
