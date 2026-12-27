@@ -4,15 +4,13 @@ import {
   doc,
   FieldValue,
   getDoc,
-  serverTimestamp,
   Timestamp,
-  updateDoc,
 } from 'firebase/firestore';
 import { CURRENT_USER_ID } from '../constants';
 import { logger } from '../logger/logger';
 import type { Game, GameMode, GameResult, GameStatus, Guess, GuessSubmit } from '../types';
 import { db } from './firebase';
-import { callCreateGame, callSubmitGuess } from './functions/client';
+import { callCreateGame, callFinishGame, callSubmitGuess } from './functions/client';
 
 type FirebaseWriteReadTimeStamp = FieldValue | Timestamp;
 
@@ -82,15 +80,11 @@ export async function firebaseGetGame(gameId: string): Promise<GameDTO> {
   }
 }
 
-export async function firebaseFinishGame(gameId: string, gameResult: GameResult) {
-  const gameRef = doc(gamesCollection, gameId);
-
+export async function firebaseFinishGame(gameId: string) {
   try {
-    await updateDoc(gameRef, {
-      gameStatus: 'finished',
-      gameResult: gameResult,
-      finishedAt: serverTimestamp(),
-    });
+    const { correctWord } = await callFinishGame(gameId);
+
+    return { correctWord };
   } catch (error) {
     logger.error('Error updating game', { gameId, error });
     throw error;

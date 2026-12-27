@@ -143,4 +143,19 @@
 
 **Expected result:**
 
--
+- User sees popup with correct word
+- Users sees 'Przegrana'
+- User can play again by clicking 'Zagraj ponownie'
+
+## User cannot finish the game with non existing id
+
+**Type:** Negative
+
+**Steps:**
+
+- User clicks 'Zakończ grę'
+- User confirms ending the game in the popup
+
+**Expected result:**
+
+- User sees 'Nie udało się zakończyć gry.'

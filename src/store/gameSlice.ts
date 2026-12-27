@@ -1,8 +1,7 @@
 import type { FirebaseError } from 'firebase/app';
 import type { StateCreator } from 'zustand';
-import { ENEMY_USER_ID } from '../constants';
 import { firebaseCreateGame, firebaseFinishGame, firebaseGetGame } from '../firebase/games';
-import type { GameMode, GameResult } from '../types';
+import type { GameMode } from '../types';
 import type { AppState, GameSlice, StoreMutators } from './types';
 
 export const createGameSlice: StateCreator<AppState, StoreMutators, [], GameSlice> = (
@@ -61,18 +60,15 @@ export const createGameSlice: StateCreator<AppState, StoreMutators, [], GameSlic
 
     if (!gameId || get().gameStatus === 'finished') return;
 
-    const gameResult: GameResult =
-      get().gameMode === 'solo'
-        ? { mode: 'solo', outcome: 'lost' }
-        : { mode: 'versus', winnerId: ENEMY_USER_ID };
-
     try {
-      await firebaseFinishGame(gameId, gameResult);
+      const { correctWord } = await firebaseFinishGame(gameId);
 
       set({
-        gameResult,
+        // todo: add versus mode surrendering the game
+        gameResult: { mode: 'solo', outcome: 'lost' },
         gameStatus: 'finished',
         currentGuess: '',
+        correctWord: correctWord,
       });
     } catch (error) {
       const err = error as unknown as FirebaseError;

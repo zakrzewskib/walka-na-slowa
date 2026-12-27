@@ -23,3 +23,13 @@ export async function callSubmitGuess(gameId: string, guess: GuessSubmit) {
   >(functions, 'submitGuess');
   return (await fn({ gameId, guess })).data;
 }
+
+export async function callFinishGame(gameId: string) {
+  const fn = httpsCallable<
+    { gameId: string },
+    {
+      correctWord: string;
+    }
+  >(functions, 'finishGame');
+  return (await fn({ gameId })).data;
+}
