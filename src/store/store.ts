@@ -32,6 +32,7 @@ export const useAppStore = create<AppState>()(
 
           useAppStore.setState({
             gameError: 'Nie udało się wczytać gry. Proszę stworzyć nową grę lub odświeżyć stronę.',
+            correctWord: '',
           });
         });
       },
