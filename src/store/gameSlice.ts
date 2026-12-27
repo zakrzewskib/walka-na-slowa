@@ -4,6 +4,8 @@ import { firebaseCreateGame, firebaseFinishGame, firebaseGetGame } from '../fire
 import type { GameMode } from '../types';
 import type { AppState, GameSlice, StoreMutators } from './types';
 
+export const NON_EXISTING_GAME_ERROR_CODE_WHEN_FINISHING_THE_GAME = 'functions/not-found';
+
 export const createGameSlice: StateCreator<AppState, StoreMutators, [], GameSlice> = (
   set,
   get,
@@ -74,7 +76,7 @@ export const createGameSlice: StateCreator<AppState, StoreMutators, [], GameSlic
       const err = error as unknown as FirebaseError;
 
       // Reset state when could not finish game that does not exist
-      if (err.code === 'not-found') {
+      if (err.code === NON_EXISTING_GAME_ERROR_CODE_WHEN_FINISHING_THE_GAME) {
         set({
           gameId: '',
           gameStatus: null,

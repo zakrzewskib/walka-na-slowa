@@ -8,7 +8,7 @@ service cloud.firestore {
       allow read, write: if false;
     }
     match /games/{id} {
-      allow read, write: if true; // todo: add displaying error when false
+      allow read, write: if true;
     }
     // todo: allow reading only user games
     // todo: add rules about updating

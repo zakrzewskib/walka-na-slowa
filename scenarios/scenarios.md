@@ -158,4 +158,6 @@
 
 **Expected result:**
 
-- User sees 'Nie udało się zakończyć gry.'
+- User sees 'Rozpocznij grę'
+- User sees 'Nie udało się zakończyć: gry nie odnaleziono. Proszę stworzyć nową grę.'
+- User can play again by clicking 'Zagraj ponownie'
