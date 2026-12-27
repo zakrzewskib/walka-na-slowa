@@ -9,7 +9,7 @@ export interface GameSlice {
   gameError: string | null;
   createGame: (gameMode: GameMode) => Promise<void>;
   loadGame: (gameId: string) => Promise<void>;
-  surrenderGame: () => Promise<void>;
+  finishGame: () => Promise<void>;
 }
 
 export interface GuessSlice {

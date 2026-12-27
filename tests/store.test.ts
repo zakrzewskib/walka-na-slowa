@@ -449,11 +449,11 @@ describe('loadGame', () => {
   });
 });
 
-describe('surrenderGame', () => {
+describe('finishGame', () => {
   it('does nothing when there is no gameId', async () => {
     useAppStore.setState({ gameId: '' });
 
-    await expect(useAppStore.getState().surrenderGame()).resolves.toBeUndefined();
+    await expect(useAppStore.getState().finishGame()).resolves.toBeUndefined();
 
     expect(firebaseFinishGame).not.toHaveBeenCalled();
     expect(useAppStore.getState().gameResult).toBeNull();
@@ -473,7 +473,7 @@ describe('surrenderGame', () => {
     it('marks a solo game as lost and finished', async () => {
       useAppStore.setState({ gameMode: 'solo' });
 
-      await useAppStore.getState().surrenderGame();
+      await useAppStore.getState().finishGame();
 
       expect(firebaseFinishGame).toHaveBeenCalledTimes(1);
       expect(firebaseFinishGame).toHaveBeenCalledWith('game-123', {
@@ -488,7 +488,7 @@ describe('surrenderGame', () => {
     it('makes the enemy the winner in a versus game', async () => {
       useAppStore.setState({ gameMode: 'versus' });
 
-      await useAppStore.getState().surrenderGame();
+      await useAppStore.getState().finishGame();
 
       expect(firebaseFinishGame).toHaveBeenCalledWith('game-123', {
         mode: 'versus',
@@ -500,7 +500,7 @@ describe('surrenderGame', () => {
     });
 
     it('keeps gameId, correctWord and guesses', async () => {
-      await useAppStore.getState().surrenderGame();
+      await useAppStore.getState().finishGame();
 
       const state = useAppStore.getState();
       expect(state.gameId).toBe('game-123');
@@ -509,7 +509,7 @@ describe('surrenderGame', () => {
     });
 
     it('rejects further guesses after surrendering', async () => {
-      await useAppStore.getState().surrenderGame();
+      await useAppStore.getState().finishGame();
 
       await expect(useAppStore.getState().submitGuess(makeSubmit('LALKA'))).rejects.toThrow(
         'Store: game is finished!',
@@ -525,7 +525,7 @@ describe('surrenderGame', () => {
         }),
       );
 
-      const pending = useAppStore.getState().surrenderGame();
+      const pending = useAppStore.getState().finishGame();
 
       expect(useAppStore.getState().gameResult).toBeNull();
       expect(useAppStore.getState().gameStatus).not.toBe('finished');
@@ -542,7 +542,7 @@ describe('surrenderGame', () => {
       const error = new FirebaseError('not-found', 'Game not found');
       vi.mocked(firebaseFinishGame).mockRejectedValueOnce(error);
 
-      await expect(useAppStore.getState().surrenderGame()).rejects.toBe(error);
+      await expect(useAppStore.getState().finishGame()).rejects.toBe(error);
 
       const state = useAppStore.getState();
       expect(state.gameId).toBe('');
@@ -558,7 +558,7 @@ describe('surrenderGame', () => {
       const error = new FirebaseError('unavailable', 'network down');
       vi.mocked(firebaseFinishGame).mockRejectedValueOnce(error);
 
-      await expect(useAppStore.getState().surrenderGame()).rejects.toBe(error);
+      await expect(useAppStore.getState().finishGame()).rejects.toBe(error);
 
       const state = useAppStore.getState();
       expect(state.gameId).toBe('game-123');

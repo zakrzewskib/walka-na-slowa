@@ -131,3 +131,16 @@
 - User sees 'Wygrana' text
 - When user refresh the page sees the same popup
 - User can play again by clicking 'Zagraj ponownie'
+
+## User can finish the game
+
+**Type:** Positive
+
+**Steps:**
+
+- User clicks 'Zakończ grę'
+- User confirms ending the game in the popup
+
+**Expected result:**
+
+-

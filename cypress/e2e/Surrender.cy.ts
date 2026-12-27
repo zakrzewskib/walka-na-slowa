@@ -56,7 +56,7 @@ describe('Surrender', () => {
 
   it('shows a loading state and disables both buttons while surrendering', () => {
     patchStore({
-      surrenderGame: () => new Promise<void>((resolve) => setTimeout(resolve, 500)),
+      finishGame: () => new Promise<void>((resolve) => setTimeout(resolve, 500)),
     });
 
     surrender();
@@ -69,7 +69,7 @@ describe('Surrender', () => {
   });
 
   it('shows an error in the dialog and keeps it open when surrendering fails', () => {
-    patchStore({ surrenderGame: () => Promise.reject(new Error('boom')) });
+    patchStore({ finishGame: () => Promise.reject(new Error('boom')) });
 
     surrender();
     cy.get(sel.surrenderDialog).contains('button', 'Tak').click();
@@ -87,7 +87,7 @@ describe('Surrender', () => {
   });
 
   it('does not show the previous error when the dialog is reopened', () => {
-    patchStore({ surrenderGame: () => Promise.reject(new Error('boom')) });
+    patchStore({ finishGame: () => Promise.reject(new Error('boom')) });
 
     surrender();
     cy.get(sel.surrenderDialog).contains('button', 'Tak').click();

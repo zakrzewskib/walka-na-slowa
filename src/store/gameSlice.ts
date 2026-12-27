@@ -56,7 +56,7 @@ export const createGameSlice: StateCreator<AppState, StoreMutators, [], GameSlic
     });
   },
 
-  surrenderGame: async () => {
+  finishGame: async () => {
     const gameId = get().gameId;
 
     if (!gameId || get().gameStatus === 'finished') return;

@@ -11,7 +11,7 @@ interface SurrenderDialogProps {
 export const SurrenderDialog = ({ isOpen, onClose }: SurrenderDialogProps) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const surrenderGame = useAppStore((state) => state.surrenderGame);
+  const finishGame = useAppStore((state) => state.finishGame);
   const ref = useRef<HTMLButtonElement | null>(null);
   const gameMode = useAppStore((state) => state.gameMode);
 
@@ -20,7 +20,7 @@ export const SurrenderDialog = ({ isOpen, onClose }: SurrenderDialogProps) => {
     setError('');
 
     try {
-      await surrenderGame();
+      await finishGame();
       onClose();
     } catch {
       setError('Nie udało się zakończyć gry. Proszę spróbować ponownie lub odświeżyć stronę.');
