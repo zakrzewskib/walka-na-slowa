@@ -6,6 +6,7 @@ import type { GameMode } from '../../types';
 import { ErrorAlert } from '../alerts/ErrorAlert';
 import { CorrectWord } from '../CorrectWord';
 import { gameResultToText } from './CreateGameDialog.utils';
+import { CreateGameDialogInfo } from './CreateGameDialogInfo';
 
 export const CreateGameDialog = () => {
   const gameStatus = useAppStore((state) => state.gameStatus);
@@ -78,6 +79,8 @@ export const CreateGameDialog = () => {
                 <ErrorAlert text={gameError} />
               </Dialog.Body>
             )}
+
+            <CreateGameDialogInfo />
 
             {isGameFinished && <CorrectWord />}
 
