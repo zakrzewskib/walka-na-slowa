@@ -72,9 +72,17 @@ When you run emulators you can add data manually using ui emulator on a given po
 
 To have a words config doc run `seed:dev` after you run `dev:full`. `seed:dev` runs in a second terminal and needs functions/assets/answers.txt and all_words.txt, which are gitignored.
 
-## Deployment (not started yet)
+## Deployment
 
-To deploy firebase cloud functions use `deploy --only functions,firestore:rules` and set your plan to Blaze pay-as-you-go.
+- Set firebase project plan to Blaze (pay-as-you-go), then add a budget alert.
+- Register a web app and put its config in `.env` with `VITE_USE_FIREBASE_EMULATOR=false`.
+- Log in and link the project: `pnpm exec firebase login`, then `pnpm exec firebase use --add`.
+- Log in for seeding (requires the Google Cloud CLI): `gcloud auth application-default login`.
+
+- Deploy rules and indexes: `pnpm exec firebase deploy --only firestore`
+- Seed the database (first release and whenever the word lists change): `pnpm seed:prod --project <project-id>`
+- Build the app and functions: `pnpm build && pnpm functions:build:once`
+- Deploy functions: `pnpm exec firebase deploy --only functions`
 
 ## Resources
 

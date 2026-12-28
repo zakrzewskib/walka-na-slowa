@@ -31,6 +31,7 @@
     "seed": "pnpm --dir functions exec tsx scripts/seed.ts",
     "seed:test": "VITE_USE_FIREBASE_EMULATOR=true pnpm seed --test --project demo-walka-na-slowa",
     "seed:dev": "VITE_USE_FIREBASE_EMULATOR=true pnpm seed --project walka-na-slowa --file",
+    "seed:prod": "pnpm seed --prod --file",
     "emulators:export": "firebase emulators:export ./emulator-data --force"
   },
   "dependencies": {
