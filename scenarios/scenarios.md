@@ -33,7 +33,7 @@
 
 - User sees error: "Nie udało się wczytać gry. Proszę stworzyć nową grę lub odświeżyć stronę."
 - User does not see any flashing data
-- User can click 'Zagraj samemu' and create new game
+- User can click 'Zagraj' and create new game
 - When user refreshes the page error is gone
 
 ## User creates the game
@@ -42,7 +42,7 @@
 
 **Steps:**
 
-- User creates new game by clicking 'Zagraj samemu'
+- User creates new game by clicking 'Zagraj'
 
 **Expected result:**
 

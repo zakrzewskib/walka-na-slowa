@@ -95,7 +95,8 @@ export const CreateGameDialog = () => {
                     disabled={pendingMode !== null}
                     loadingText="Tworzenie..."
                   >
-                    {gameResult ? 'Zagraj ponownie' : 'Zagraj samemu'}
+                    {/* todo: Change to Zagraj samemu when versus mode is enabled */}
+                    {gameResult ? 'Zagraj ponownie' : 'Zagraj'}
                   </Button>
 
                   <Button
