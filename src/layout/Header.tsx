@@ -1,4 +1,5 @@
 import { HStack, Image, Text } from '@chakra-ui/react';
+import { AboutPopup } from '../components/About/AboutPopup';
 import { responsiveInlinePadding } from './constants';
 
 export const Header = () => {
@@ -27,7 +28,7 @@ export const Header = () => {
           walka na słowa
         </Text>
       </HStack>
-      {/* todo: Add author etc. */}
+      <AboutPopup />
     </HStack>
   );
 };
