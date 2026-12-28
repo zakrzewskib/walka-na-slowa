@@ -29,7 +29,7 @@ import { getSoloGameResult, getWordResult, WORD_LENGTH } from './gameLogic';
 // functions should each use functions.runWith({ maxInstances: 10 }) instead.
 // In the v1 API, each function can only serve one request per container, so
 // this will be the maximum concurrent request count.
-setGlobalOptions({ maxInstances: 10 });
+setGlobalOptions({ maxInstances: 3, region: 'europe-central2' });
 
 // initialization
 if (!getApps().length) initializeApp();
