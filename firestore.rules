@@ -7,10 +7,10 @@ service cloud.firestore {
     match /gameSecrets/{id} {
       allow read, write: if false;
     }
-    match /games/{id} {
-      allow read, write: if true;
-    }
     // todo: allow reading only user games
-    // todo: add rules about updating
+    match /games/{id} {
+      allow get: if true;
+      allow list, write: if false;
+    }
   }
 }
