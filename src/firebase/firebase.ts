@@ -70,7 +70,7 @@ if (
     );
   }
 
-  connectFunctionsEmulator(getFunctions(app), host, port);
+  connectFunctionsEmulator(functions, host, port);
   logger.info('Connected functions emulator');
   globalThis.__functionsEmulatorConnected = true;
 }
