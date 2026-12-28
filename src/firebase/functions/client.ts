@@ -1,7 +1,6 @@
-import { getFunctions, httpsCallable } from 'firebase/functions';
+import { httpsCallable } from 'firebase/functions';
 import type { GameMode, GameResult, GameStatus, Guess, GuessSubmit } from '../../types';
-
-const functions = getFunctions();
+import { functions } from '../firebase';
 
 export async function callCreateGame(gameMode: GameMode, userId: string) {
   const fn = httpsCallable<{ gameMode: GameMode; userId: string }, { gameId: string }>(

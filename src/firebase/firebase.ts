@@ -29,6 +29,7 @@ const firebaseConfig = {
 };
 
 export const app = initializeApp(firebaseConfig);
+export const functions = getFunctions(app, 'europe-central2');
 export const db = getFirestore(app);
 
 // VITE_USE_FIREBASE_EMULATOR is set to true in CI pipeline.
