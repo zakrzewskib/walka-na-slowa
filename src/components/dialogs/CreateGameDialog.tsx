@@ -99,14 +99,14 @@ export const CreateGameDialog = () => {
                   </Button>
 
                   <Button
-                    onClick={() => handleCreateGame('versus')}
                     data-testid="create-game-dialog-btn-versus"
                     colorPalette="blackAlpha" // better for accessibility
                     loading={pendingMode === 'versus'}
                     disabled={true} // todo: Implement versus mode
+                    // onClick={() => handleCreateGame('versus')}
                     loadingText="Tworzenie..."
                   >
-                    Znajdź przeciwnika (wkrótce 👨🏼‍💻)
+                    Znajdź przeciwnika (juz wkrótce 👨🏼‍💻)
                   </Button>
                 </Stack>
                 {/* <HStack filter="grayscale(100%)">
