@@ -83,11 +83,15 @@ To have a words config doc run `seed:dev` after you run `dev:full`. `seed:dev` r
 - Seed the database (first release and whenever the word lists change): `pnpm seed:prod --project walka-na-slowa`
 - Build the app and functions: `pnpm build && pnpm functions:build:once`
 - Deploy functions: `pnpm exec firebase deploy --only functions`
-- Deploy hoisting ... todo
+- Deploy hoisting: `pnpm exec firebase deploy --only hosting`
 
 ### Test
 
 - Run `pnpm dev` and play against the real backend with all settings in the `.env` file.
+
+### Disable
+
+To disable hoisting run: `pnpm exec firebase hosting:disable --project walka-na-slowa`
 
 ## Resources
 
