@@ -21,7 +21,7 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text', 'html', 'lcov'],
       // Only include files with logic, exclude UI components, in the future add more directories if necessary
-      include: ['src/utils'],
+      include: ['src/utils', 'src/**/*.utils.ts', 'functions/src/gameLogic.ts'],
       thresholds: {
         lines: 80,
         functions: 80,

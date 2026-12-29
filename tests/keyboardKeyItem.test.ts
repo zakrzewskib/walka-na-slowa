@@ -33,7 +33,7 @@ describe('calculateValue', () => {
     expect(calculateValue('Backspace')).toBe('⌫');
   });
   it('renders Enter icon', () => {
-    expect(calculateValue('Enter')).toBe('↵');
+    expect(calculateValue('Enter')).toBe('Enter');
   });
   it('uppercases letters', () => {
     expect(calculateValue('A')).toBe('A');
@@ -49,11 +49,11 @@ describe('calculateWidth', () => {
     expect(calculateWidth(row, 'A')).toBe('67px');
   });
   it('row 2 gives special keys the wide width', () => {
-    expect(calculateWidth(2, 'Enter')).toBe('85px');
+    expect(calculateWidth(2, 'Enter')).toBe('125px');
     expect(calculateWidth(2, 'Backspace')).toBe('85px');
   });
   it('row 2 gives regular letters the narrow width', () => {
-    expect(calculateWidth(2, 'A')).toBe('62px');
+    expect(calculateWidth(2, 'A')).toBe('56px');
   });
   it('throws on an invalid row', () => {
     expect(() => calculateWidth(9, 'A')).toThrow('Unexpected keyboard row');
@@ -62,9 +62,10 @@ describe('calculateWidth', () => {
 
 describe('font sizing', () => {
   it('backspace gets larger font sizes than letters', () => {
-    expect(calculateFontSize('Backspace')).toBe('24px');
+    expect(calculateFontSize('Backspace')).toBe('26px');
     expect(calculateFontSize('A')).toBe('18px');
-    expect(calculateFontSizeMdDown('Backspace')).toBe('20px');
+    expect(calculateFontSizeMdDown('Backspace')).toBe('22px');
+    expect(calculateFontSizeMdDown('Enter')).toBe('18px');
     expect(calculateFontSizeMdDown('A')).toBe('16px');
   });
 });
