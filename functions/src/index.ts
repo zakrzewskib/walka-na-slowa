@@ -249,7 +249,8 @@ export const finishGame = onCall(async (request) => {
     });
 
     return {
-      correctWord: correctWord,
+      gameResult,
+      correctWord,
     };
   });
 });

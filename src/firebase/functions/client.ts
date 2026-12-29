@@ -28,6 +28,7 @@ export async function callFinishGame(gameId: string) {
     { gameId: string },
     {
       correctWord: string;
+      gameResult: GameResult;
     }
   >(functions, 'finishGame');
   return (await fn({ gameId })).data;

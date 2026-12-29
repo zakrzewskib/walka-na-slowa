@@ -63,11 +63,11 @@ export const createGameSlice: StateCreator<AppState, StoreMutators, [], GameSlic
     if (!gameId || get().gameStatus === 'finished') return;
 
     try {
-      const { correctWord } = await firebaseFinishGame(gameId);
+      const { gameResult, correctWord } = await firebaseFinishGame(gameId);
 
       set({
         // todo: add versus mode surrendering the game
-        gameResult: { mode: 'solo', outcome: 'lost' },
+        gameResult: gameResult,
         gameStatus: 'finished',
         currentGuess: '',
         correctWord: correctWord,

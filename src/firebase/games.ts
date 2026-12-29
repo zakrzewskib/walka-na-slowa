@@ -82,9 +82,9 @@ export async function firebaseGetGame(gameId: string): Promise<GameDTO> {
 
 export async function firebaseFinishGame(gameId: string) {
   try {
-    const { correctWord } = await callFinishGame(gameId);
+    const { gameResult, correctWord } = await callFinishGame(gameId);
 
-    return { correctWord };
+    return { gameResult, correctWord };
   } catch (error) {
     logger.error('Error updating game', { gameId, error });
     throw error;

@@ -126,7 +126,10 @@ describe('loadGame', () => {
 describe('finishGame', () => {
   it('marks the game as lost and reveals the word', async () => {
     useAppStore.setState({ gameId: 'abc', currentGuess: 'AB' });
-    vi.mocked(firebaseFinishGame).mockResolvedValue({ correctWord: 'CRANE' } as never);
+    vi.mocked(firebaseFinishGame).mockResolvedValue({
+      correctWord: 'CRANE',
+      gameResult: { mode: 'solo', outcome: 'lost' },
+    } as never);
 
     await store().finishGame();
 
