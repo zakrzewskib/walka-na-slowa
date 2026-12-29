@@ -118,11 +118,15 @@ export const CreateGameDialog = () => {
 
             <CreateGameDialogInfo />
 
-            {confettiLocation && gameResult?.mode === 'solo' && gameResult.outcome === 'won' ? (
-              <Confetti origin={confettiLocation} />
-            ) : (
-              <SadConfetti origin={confettiLocation} />
-            )}
+            {confettiLocation &&
+              gameResult &&
+              gameResult.mode === 'solo' &&
+              gameResult.outcome === 'won' && <Confetti origin={confettiLocation} />}
+
+            {confettiLocation &&
+              gameResult &&
+              gameResult.mode === 'solo' &&
+              gameResult.outcome === 'lost' && <SadConfetti origin={confettiLocation} />}
 
             {isGameFinished && <CorrectWord />}
 
@@ -149,7 +153,7 @@ export const CreateGameDialog = () => {
                     // onClick={() => handleCreateGame('versus')}
                     loadingText="Tworzenie..."
                   >
-                    Znajdź przeciwnika (już wkrótce 👨🏼‍💻)
+                    Znajdź przeciwnika (juz wkrótce 👨🏼‍💻)
                   </Button>
                 </Stack>
                 {/* <HStack filter="grayscale(100%)">
