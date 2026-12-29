@@ -1,0 +1,119 @@
+.burst-piece {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  animation: confetti-burst 1.8s linear 1;
+  opacity: 0;
+}
+
+/* one keyframe block for every piece, because the destination is
+   data on the element rather than part of the animation. linear
+   timing, with the slowdown written into the distances as
+   1 - (1 - t)², for the same reason the falling version uses it */
+@keyframes confetti-burst {
+  0% {
+    transform: translate(-50%, -50%) scale(0.3);
+    opacity: 0;
+  }
+  10% {
+    transform: translate(calc(-50% + var(--tx) * 0.19), calc(-50% + var(--ty) * 0.19)) scale(1);
+    opacity: 1;
+  }
+  25% {
+    transform: translate(calc(-50% + var(--tx) * 0.44), calc(-50% + var(--ty) * 0.44)) scale(1);
+  }
+  50% {
+    transform: translate(calc(-50% + var(--tx) * 0.75), calc(-50% + var(--ty) * 0.75)) scale(1);
+  }
+  75% {
+    transform: translate(calc(-50% + var(--tx) * 0.94), calc(-50% + var(--ty) * 0.94)) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1);
+    opacity: 0;
+  }
+}
+
+/* twelve points, thirty degrees apart, on a 90px circle */
+.burst-piece:nth-child(1) {
+  --tx: 90px;
+  --ty: 0px;
+  background: #ff6b6b;
+}
+.burst-piece:nth-child(2) {
+  --tx: 78px;
+  --ty: 45px;
+  background: #b8ff57;
+}
+.burst-piece:nth-child(3) {
+  --tx: 45px;
+  --ty: 78px;
+  background: #38bdf8;
+}
+.burst-piece:nth-child(4) {
+  --tx: 0px;
+  --ty: 90px;
+  background: #c084fc;
+}
+.burst-piece:nth-child(5) {
+  --tx: -45px;
+  --ty: 78px;
+  background: #ffd444;
+}
+.burst-piece:nth-child(6) {
+  --tx: -78px;
+  --ty: 45px;
+  background: #f472b6;
+}
+.burst-piece:nth-child(7) {
+  --tx: -90px;
+  --ty: 0px;
+  background: #57d9a3;
+}
+.burst-piece:nth-child(8) {
+  --tx: -78px;
+  --ty: -45px;
+  background: #ff9040;
+}
+.burst-piece:nth-child(9) {
+  --tx: -45px;
+  --ty: -78px;
+  background: #b8ff57;
+}
+.burst-piece:nth-child(10) {
+  --tx: 0px;
+  --ty: -90px;
+  background: #38bdf8;
+}
+.burst-piece:nth-child(11) {
+  --tx: 45px;
+  --ty: -78px;
+  background: #ff6b6b;
+}
+.burst-piece:nth-child(12) {
+  --tx: 78px;
+  --ty: -45px;
+  background: #c084fc;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .burst-piece {
+    display: none;
+  }
+}
+
+.burst-piece:nth-child(n) {
+  background: none;
+  width: auto;
+  height: auto;
+}
+
+.burst-piece::before {
+  content: '😭';
+  font-size: 16px;
+  position: absolute;
+}
