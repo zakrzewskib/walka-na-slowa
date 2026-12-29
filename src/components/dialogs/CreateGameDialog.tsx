@@ -1,5 +1,5 @@
 import { Button, Dialog, Portal, Stack, VStack } from '@chakra-ui/react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CURRENT_USER_ID, ENEMY_USER_ID } from '../../constants';
 import { useAppStore } from '../../store/store';
 import type { GameMode } from '../../types';
@@ -24,6 +24,33 @@ export const CreateGameDialog = () => {
   const visibleResult = !gameId || gameError || error ? null : gameResult;
   const isOpen = gameStatus == 'waiting_for_opponent' || !gameStatus || gameStatus === 'finished';
   const isGameFinished = gameId && !gameError && !error && gameStatus === 'finished';
+
+  const title = gameResultToText(visibleResult, CURRENT_USER_ID, ENEMY_USER_ID);
+  const [titleText, titleEmoji] = title.split(/ (?=😭|🏆$)/);
+
+  const emojiRef = useRef<HTMLDivElement>(null);
+  const [confettiLocation, setConfettiLocation] = useState<{ x: number; y: number }>();
+
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      const target = emojiRef.current?.getBoundingClientRect();
+      if (!target) return;
+
+      if (gameStatus !== 'finished') {
+        return;
+      }
+
+      setConfettiLocation({
+        x: target.left + target.width / 2 - 4,
+        y: target.top + target.height / 2 - 10,
+      });
+    });
+
+    return () => {
+      setConfettiLocation(undefined);
+      cancelAnimationFrame(frame);
+    };
+  }, [gameStatus]);
 
   async function handleCreateGame(gameMode: GameMode) {
     setPendingMode(gameMode);
@@ -66,7 +93,13 @@ export const CreateGameDialog = () => {
             <Dialog.Header>
               <Dialog.Title>
                 {/* todo: Add Szukanie przeciwnika text */}
-                {gameResultToText(visibleResult, CURRENT_USER_ID, ENEMY_USER_ID)}
+                {titleText}
+                {titleEmoji && (
+                  <>
+                    {' '}
+                    <span ref={emojiRef}>{titleEmoji}</span>
+                  </>
+                )}
               </Dialog.Title>
             </Dialog.Header>
 
@@ -84,13 +117,15 @@ export const CreateGameDialog = () => {
 
             <CreateGameDialogInfo />
 
-            {gameResult && gameResult.mode === 'solo' && gameResult.outcome === 'won' && (
-              <Confetti />
-            )}
+            {confettiLocation &&
+              gameResult &&
+              gameResult.mode === 'solo' &&
+              gameResult.outcome === 'won' && <Confetti origin={confettiLocation} />}
 
-            {gameResult && gameResult.mode === 'solo' && gameResult.outcome === 'lost' && (
-              <SadConfetti />
-            )}
+            {confettiLocation &&
+              gameResult &&
+              gameResult.mode === 'solo' &&
+              gameResult.outcome === 'lost' && <SadConfetti origin={confettiLocation} />}
 
             {isGameFinished && <CorrectWord />}
 
