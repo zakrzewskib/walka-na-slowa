@@ -1,10 +1,12 @@
 import type { KeyboardKey, KeyboardLetterStatus } from '../../types';
 
-// 2 * SPECIAL_KEY_WIDTH + 7 * LETTER_KEY_WIDTH = 10 * FIRST_ROW_KEY_WIDTH (600px)
+// ENTER_KEY_WIDTH + BACKSPACE_KEY_WIDTH + 7 * THIRD_ROW_LETTER_WIDTH = 10 * FIRST_ROW_KEY_WIDTH (600px)
 const FIRST_ROW_KEY_WIDTH = '60px';
 const SECOND_AND_FOURTH_ROW_KEY_WIDTH = '67px'; // 10 * 60px / 9 rounded
-const THIRD_ROW_SPECIAL_KEY_WIDTH = '85px'; // Enter / Backspace
-const THIRD_ROW_LETTER_WIDTH = '62px'; // remaining letter keys
+
+const ENTER_KEY_WIDTH = '125px';
+const BACKSPACE_KEY_WIDTH = '85px';
+const THIRD_ROW_LETTER_WIDTH = `${Math.ceil((600 - 125 - 85) / 7)}px`; // remaining letter keys
 
 export function calculateBackgroundAndBorderColor(status: KeyboardLetterStatus) {
   if (status === 'correct') {
@@ -30,7 +32,7 @@ export function calculateValue(value: KeyboardKey) {
   }
 
   if (value === 'Enter') {
-    return '↵';
+    return 'Enter';
   }
 
   return value.toLocaleUpperCase();
@@ -44,9 +46,11 @@ export function calculateWidth(row: number, value: KeyboardKey) {
     case 3:
       return SECOND_AND_FOURTH_ROW_KEY_WIDTH;
     case 2:
-      return value === 'Backspace' || value === 'Enter'
-        ? THIRD_ROW_SPECIAL_KEY_WIDTH
-        : THIRD_ROW_LETTER_WIDTH;
+      return value === 'Backspace'
+        ? BACKSPACE_KEY_WIDTH
+        : value === 'Enter'
+          ? ENTER_KEY_WIDTH
+          : THIRD_ROW_LETTER_WIDTH;
     default: {
       throw new Error('Unexpected keyboard row');
     }
@@ -55,14 +59,17 @@ export function calculateWidth(row: number, value: KeyboardKey) {
 
 export function calculateFontSize(value: KeyboardKey) {
   if (value === 'Backspace') {
-    return '24px';
+    return '26px';
   }
   return '18px';
 }
 
 export function calculateFontSizeMdDown(value: KeyboardKey) {
-  if (value === 'Backspace' || value === 'Enter') {
-    return '20px';
+  if (value === 'Enter') {
+    return '18px';
+  }
+  if (value === 'Backspace') {
+    return '22px';
   }
   return '16px';
 }

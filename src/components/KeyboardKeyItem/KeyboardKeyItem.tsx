@@ -38,6 +38,7 @@ export const KeyboardKeyItem = memo(function KeyboardKeyItem({
       display="flex"
       alignItems="center"
       justifyContent="center"
+      // alignSelf={value === 'Enter' ? 'flex-start' : 'unset'}
       cursor="pointer"
       userSelect="none" // Stop the letter from being highlighted on double-click or long-press
       touchAction="manipulation" // Disable double-tap zoom and the tap delay on mobile
@@ -53,8 +54,8 @@ export const KeyboardKeyItem = memo(function KeyboardKeyItem({
       color={calculateColor(status)}
       size="xs" // only matters on sm breakpoint
       mdDown={{
-        flex: '1',
-        width: 'full',
+        flex: value === 'Enter' ? '2' : value === 'Backspace' ? '1.5' : '1',
+        width: 'auto',
         flexShrink: 1,
         fontSize: calculateFontSizeMdDown(value),
       }}
