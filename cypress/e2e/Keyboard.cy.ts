@@ -1,5 +1,5 @@
 import { WORD_LENGTH } from '../../src/constants';
-import { AVAILABLE_WORDS } from '../support/constants';
+import { AVAILABLE_WORDS, WRONG_WORD } from '../support/constants';
 import {
   allKeysShouldBe,
   currentGuess,
@@ -94,7 +94,7 @@ describe('Keyboard - submitting', () => {
   });
 
   it('submits a full word and clears the typed letters', () => {
-    typeWord(AVAILABLE_WORDS[0]);
+    typeWord(WRONG_WORD);
     pressEnter();
     guessCount().should('eq', 1);
     currentGuess().should('eq', '');
