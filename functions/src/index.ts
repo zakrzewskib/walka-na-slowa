@@ -203,7 +203,7 @@ export const submitGuess = onCall(async (request) => {
   });
 });
 
-// ---------- submitGuess ----------
+// ---------- finishGame ----------
 export const finishGame = onCall(async (request) => {
   const { gameId } = (request.data ?? {}) as {
     gameId?: string;
