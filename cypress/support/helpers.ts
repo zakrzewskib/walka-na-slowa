@@ -39,11 +39,6 @@ export function typeWord(word: string, via: InputMode = 'click') {
 export const pressEnter = (via: InputMode = 'click') => pressKey('Enter', via);
 export const pressBackspace = (via: InputMode = 'click') => pressKey('Backspace', via);
 
-export function typeAndEnter(word: string, via: InputMode = 'click') {
-  typeWord(word, via);
-  pressEnter(via);
-}
-
 export function getStore(win: Window) {
   if (!win.useAppStore) {
     throw new Error(
@@ -56,14 +51,6 @@ export function getStore(win: Window) {
 export const storeState = () => cy.window().then((win) => getStore(win).getState());
 
 export const currentGuess = () => storeValue((s) => s.currentGuess);
-
-// Submits a valid word and waits until the submission is finished:
-// keys are disabled while submitting, then re-enabled and the typed word is cleared.
-export function submitWord(word: string, via: InputMode = 'click') {
-  typeAndEnter(word, via);
-  key('Enter').should('be.enabled');
-  currentGuess().should('eq', '');
-}
 
 export const STORAGE_KEY = 'walka-na-slowa-storage';
 

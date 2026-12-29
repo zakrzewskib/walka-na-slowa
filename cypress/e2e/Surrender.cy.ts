@@ -1,4 +1,12 @@
-import { patchStore, persistedState, storeValue, submitWord, surrender } from '../support/helpers';
+import { availableWords } from '../support/constants';
+import {
+  patchStore,
+  persistedState,
+  pressEnter,
+  storeValue,
+  surrender,
+  typeWord,
+} from '../support/helpers';
 import { sel } from '../support/selectors';
 
 // todo: Add versus mode
@@ -29,7 +37,8 @@ describe('Surrender', () => {
   });
 
   it('marks the game as lost and finished when the user answers "Tak"', () => {
-    submitWord('BRTGW');
+    typeWord(availableWords[0]);
+    pressEnter();
     storeValue((s) => s.guesses.length).should('eq', 1);
 
     surrender();
