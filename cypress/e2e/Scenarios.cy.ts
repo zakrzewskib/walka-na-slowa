@@ -18,7 +18,6 @@ import {
 import { sel } from '../support/selectors';
 
 const NOT_A_WORD = 'QQQQQ';
-const LOAD_ERROR = 'Nie udało się wczytać gry. Proszę stworzyć nową grę lub odświeżyć stronę.';
 const TIMEOUT = { timeout: 15_000 };
 
 const submit = (word: string) => {
@@ -95,9 +94,16 @@ describe('Scenarios - loading and creating', () => {
       });
     });
 
-    cy.contains(LOAD_ERROR, TIMEOUT).should('be.visible');
+    cy.get(sel.toaster, TIMEOUT)
+      .should('contain.text', 'Nie udało się wczytać gry.')
+      .and('contain.text', 'Proszę zakończyć grę i stworzyć nową lub odświeżyć stronę.');
     cy.then(() => expect(sawStaleData, 'stale letters shown').to.eq(false));
-    playAgain();
+
+    // the way out the toast suggests: end the game, then create a new one
+    surrender();
+    cy.get(sel.surrenderDialog).contains('button', 'Tak').click();
+    cy.get(sel.createGameBtnSolo, TIMEOUT).click();
+    expectNewGame();
   });
 
   // Simulates the failure in the store; the emulator data is left untouched.
