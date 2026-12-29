@@ -49,7 +49,7 @@ Pull request will have CI (checks) and it will be merged with all commits preser
 
 ## Issues strategy
 
-Github issues + Github projects will be used to tract issues.
+Github issues + Github projects will be used to track issues.
 Default sizing will be used: XS, S, M, L, XL.
 
 Story points can be used additionally and will be estimated like described below:
@@ -83,7 +83,7 @@ To have a words config doc run `seed:dev` after you run `dev:full`. `seed:dev` r
 - Seed the database (first release and whenever the word lists change): `pnpm seed:prod --project walka-na-slowa`
 - Build the app and functions: `pnpm build && pnpm functions:build:once`
 - Deploy functions: `pnpm exec firebase deploy --only functions`
-- Deploy hoisting: `pnpm exec firebase deploy --only hosting`
+- Deploy hosting: `pnpm exec firebase deploy --only hosting`
 
 ### Test
 

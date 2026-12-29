@@ -32,7 +32,7 @@ describe('calculateValue', () => {
   it('renders backspace icon', () => {
     expect(calculateValue('Backspace')).toBe('⌫');
   });
-  it('renders Enter icon', () => {
+  it('renders Enter text', () => {
     expect(calculateValue('Enter')).toBe('Enter');
   });
   it('uppercases letters', () => {
