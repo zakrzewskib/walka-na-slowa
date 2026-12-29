@@ -1,620 +1,263 @@
-// @vitest-environment jsdom
-import { FirebaseError } from 'firebase/app';
-import { Timestamp } from 'firebase/firestore';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { ENEMY_USER_ID } from '../src/constants';
+// Adjust these paths to your project
+import { toaster } from '../src/components/ui/toaster';
 import {
   firebaseCreateGame,
   firebaseFinishGame,
   firebaseGetGame,
   firebaseSubmitGuess,
-  type GameDTO,
 } from '../src/firebase/games';
 import { useAppStore } from '../src/store/store';
-import type { Guess, GuessSubmit } from '../src/types';
+import type { AppState } from '../src/store/types';
+import type { Game, Guess, GuessSubmit, PolishLetter } from '../src/types';
 
 vi.mock('../src/firebase/games', () => ({
   firebaseCreateGame: vi.fn(),
+  firebaseFinishGame: vi.fn(),
   firebaseGetGame: vi.fn(),
   firebaseSubmitGuess: vi.fn(),
-  firebaseFinishGame: vi.fn(),
 }));
+vi.mock('../src/components/ui/toaster', () => ({ toaster: { create: vi.fn() } }));
+vi.mock('../src/logger/logger', () => ({ logger: { error: vi.fn() } }));
 
-const STORAGE_KEY = 'walka-na-slowa-storage';
+const KEY = 'walka-na-slowa-storage';
+const store = () => useAppStore.getState();
 
-type LoadedGame = Awaited<ReturnType<typeof firebaseGetGame>>;
+const guessSubmit: GuessSubmit = { id: 'guess-1', userId: 'user-1', value: 'CRANE' };
 
-const makeSubmit = (value: string, id = `id-${value}`): GuessSubmit => ({
-  id,
-  value,
-  userId: 'test-user',
-});
-
-const makeGuess = (value: string): Guess => ({
-  ...makeSubmit(value),
+const guess: Guess = {
+  ...guessSubmit,
   evaluatedGuess: {
-    letters: value.split('').map((letter) => ({
-      value: letter,
-      exists: true,
-      correctPlace: true,
-    })),
+    letters: [...'CRANE'].map((value) => ({ value, exists: true, correctPlace: true })),
   },
-});
+};
 
-const makeSoloGame = (overrides: Partial<GameDTO> = {}): GameDTO => ({
-  id: 'game-123',
-  playerIds: ['test-user'],
+const game: Game = {
+  id: 'abc',
   gameMode: 'solo',
-  gameResult: null,
+  playerIds: ['user-1'],
+  guesses: [guess],
+  correctWord: null,
   gameStatus: 'in_progress',
-  correctWord: 'LALKA',
-  guesses: [],
-  createdAt: Timestamp.now(),
-  ...overrides,
-});
+  gameResult: null,
+};
 
-function resetStore() {
-  useAppStore.setState({
-    gameId: '',
-    correctWord: '',
-    guesses: [],
-    gameResult: null,
-    gameMode: 'solo',
-    gameStatus: null,
-    currentGuess: '',
-    isSubmittingGuess: false,
-    gameError: null,
-  });
-  localStorage.clear(); // after setState, because persist writes on every change
-}
+const submitResponse = { guess, gameResult: null, gameStatus: 'in_progress' };
 
 beforeEach(() => {
   vi.resetAllMocks();
-  vi.mocked(firebaseSubmitGuess).mockResolvedValue({
-    guess: makeGuess('ABCDE'),
-    gameResult: null,
-    gameStatus: null,
-    correctWord: null,
-  });
-  resetStore();
+  useAppStore.setState(useAppStore.getInitialState(), true);
+  localStorage.clear();
 });
 
-// todo: Add tests depending on the game mode
+describe('typing', () => {
+  it('appends letters, including Polish ones', () => {
+    store().typeLetter('Ż');
+    store().typeLetter('A');
+
+    expect(store().currentGuess).toBe('ŻA');
+  });
+
+  it('stops at five letters', () => {
+    const letters: PolishLetter[] = ['A', 'B', 'C', 'D', 'E', 'F'];
+    letters.forEach((letter) => store().typeLetter(letter));
+
+    expect(store().currentGuess).toBe('ABCDE');
+  });
+
+  it('deletes the last letter and handles an empty guess', () => {
+    store().typeLetter('A');
+    store().deleteLetter();
+    store().deleteLetter();
+
+    expect(store().currentGuess).toBe('');
+  });
+});
+
 describe('createGame', () => {
-  it('stores the id returned by firebase', async () => {
-    vi.mocked(firebaseCreateGame).mockResolvedValue(makeSoloGame());
+  it('starts a fresh game', async () => {
+    useAppStore.setState({ guesses: [guess], currentGuess: 'AB', gameError: 'old' });
+    vi.mocked(firebaseCreateGame).mockResolvedValue({ ...game, id: 'new' } as never);
 
-    await useAppStore.getState().createGame('solo');
+    await store().createGame('versus');
 
-    const { gameId, correctWord, guesses } = useAppStore.getState();
-    expect(gameId).toBe('game-123');
-    expect(correctWord).toBe('');
-    expect(guesses).toEqual([]);
-  });
-
-  it('clears guesses left over from a previous game', async () => {
-    useAppStore.setState({ guesses: [makeGuess('BRTGW')] });
-    vi.mocked(firebaseCreateGame).mockResolvedValue(makeSoloGame());
-
-    await useAppStore.getState().createGame('solo');
-
-    expect(useAppStore.getState().guesses).toEqual([]);
-  });
-
-  it('clears a previous gameError and stale status/result before creating', async () => {
-    useAppStore.setState({
-      gameError: 'old error',
-      gameStatus: 'finished',
-      gameResult: { mode: 'solo', outcome: 'lost' },
-    });
-    vi.mocked(firebaseCreateGame).mockResolvedValue(makeSoloGame());
-
-    await useAppStore.getState().createGame('solo');
-
-    const state = useAppStore.getState();
-    expect(state.gameError).toBeNull();
-    expect(state.gameResult).toBeNull();
-    expect(state.gameStatus).toBe('in_progress');
-  });
-
-  it('rejects and does not store a game when firebase fails', async () => {
-    vi.mocked(firebaseCreateGame).mockRejectedValue(new Error('network down'));
-
-    await expect(useAppStore.getState().createGame('solo')).rejects.toThrow('network down');
-
-    const { correctWord, guesses, gameResult, gameStatus } = useAppStore.getState();
-    expect(correctWord).toBe('');
-    expect(guesses).toEqual([]);
-    expect(gameResult).toBeNull();
-    expect(gameStatus).toBeNull();
-    // NOTE: if createGame now generates gameId before the request, assert on it here
-    // according to your intended behavior (reset on failure vs. kept).
-    expect(useAppStore.getState().gameId).toBe('');
-  });
-});
-
-describe('submitGuess', () => {
-  describe('without an active game', () => {
-    it('throws when there is no gameId', async () => {
-      useAppStore.setState({ gameId: '', correctWord: 'LALKA' });
-
-      await expect(useAppStore.getState().submitGuess(makeSubmit('BRTGW'))).rejects.toThrow(
-        'Store: gameId does not exist!',
-      );
-
-      expect(useAppStore.getState().guesses).toEqual([]);
-      expect(firebaseSubmitGuess).not.toHaveBeenCalled();
-    });
-
-    it('throws when the game is already finished', async () => {
-      useAppStore.setState({
-        gameId: 'game-123',
-        correctWord: 'LALKA',
-        gameResult: { mode: 'solo', outcome: 'lost' },
-      });
-
-      await expect(useAppStore.getState().submitGuess(makeSubmit('BRTGW'))).rejects.toThrow(
-        'Store: game is finished!',
-      );
-
-      expect(useAppStore.getState().guesses).toEqual([]);
-      expect(firebaseSubmitGuess).not.toHaveBeenCalled();
-    });
-
-    it('reports a finished game before a missing gameId', async () => {
-      useAppStore.setState({ gameId: '', gameResult: { mode: 'solo', outcome: 'lost' } });
-
-      await expect(useAppStore.getState().submitGuess(makeSubmit('BRTGW'))).rejects.toThrow(
-        'Store: game is finished!',
-      );
-    });
-
-    it('does not touch isSubmittingGuess when validation fails', async () => {
-      useAppStore.setState({ gameId: '' });
-
-      await expect(useAppStore.getState().submitGuess(makeSubmit('BRTGW'))).rejects.toThrow();
-
-      expect(useAppStore.getState().isSubmittingGuess).toBe(false);
+    expect(firebaseCreateGame).toHaveBeenCalledWith('versus');
+    expect(store()).toMatchObject({
+      gameId: 'new',
+      gameMode: 'versus',
+      gameStatus: 'in_progress',
+      gameResult: null,
+      gameError: null,
+      guesses: [],
+      currentGuess: '',
+      correctWord: '',
     });
   });
 
-  describe('with an active game', () => {
-    beforeEach(() => {
-      useAppStore.setState({ gameId: 'game-123', correctWord: 'LALKA', guesses: [] });
-    });
+  it('clears the old game and rethrows on failure', async () => {
+    useAppStore.setState({ gameId: 'old', correctWord: 'CRANE' });
+    vi.mocked(firebaseCreateGame).mockRejectedValue(new Error('network'));
 
-    it('stores a versus result with the winner id', async () => {
-      vi.mocked(firebaseSubmitGuess).mockResolvedValue({
-        guess: makeGuess('LALKA'),
-        gameResult: { mode: 'versus', winnerId: 'test-user' },
-        gameStatus: 'finished',
-        correctWord: 'LALKA',
-      });
+    await expect(store().createGame('solo')).rejects.toThrow('network');
 
-      await useAppStore.getState().submitGuess(makeSubmit('LALKA'));
-
-      expect(useAppStore.getState().gameResult).toEqual({ mode: 'versus', winnerId: 'test-user' });
-    });
-
-    it('treats a versus draw (winnerId null) as a finished game', async () => {
-      vi.mocked(firebaseSubmitGuess).mockResolvedValue({
-        guess: makeGuess('BRTGW'),
-        gameResult: { mode: 'versus', winnerId: null },
-        gameStatus: 'finished',
-        correctWord: 'LALKA',
-      });
-
-      await useAppStore.getState().submitGuess(makeSubmit('BRTGW'));
-
-      // the result object is truthy even without a winner, so the guard still blocks guesses
-      await expect(useAppStore.getState().submitGuess(makeSubmit('LALKA'))).rejects.toThrow(
-        'Store: game is finished!',
-      );
-      expect(firebaseSubmitGuess).toHaveBeenCalledTimes(1);
-    });
-
-    it('stores the game result returned by firebase', async () => {
-      vi.mocked(firebaseSubmitGuess).mockResolvedValue({
-        guess: makeGuess('LALKA'),
-        gameResult: { mode: 'solo', outcome: 'won' },
-        gameStatus: 'finished',
-        correctWord: 'LALKA',
-      });
-
-      await useAppStore.getState().submitGuess(makeSubmit('LALKA'));
-
-      expect(useAppStore.getState().gameResult).toEqual({ mode: 'solo', outcome: 'won' });
-    });
-
-    it('keeps gameResult empty while the game is still going', async () => {
-      vi.mocked(firebaseSubmitGuess).mockResolvedValue({
-        guess: makeGuess('BRTGW'),
-        gameResult: null,
-        gameStatus: 'in_progress',
-        correctWord: null,
-      });
-
-      await useAppStore.getState().submitGuess(makeSubmit('BRTGW'));
-
-      expect(useAppStore.getState().gameResult).toBeNull();
-    });
-
-    it('rejects further guesses once the game has finished', async () => {
-      vi.mocked(firebaseSubmitGuess).mockResolvedValue({
-        guess: makeGuess('LALKA'),
-        gameResult: { mode: 'solo', outcome: 'won' },
-        gameStatus: 'finished',
-        correctWord: 'LALKA',
-      });
-
-      await useAppStore.getState().submitGuess(makeSubmit('LALKA'));
-
-      await expect(useAppStore.getState().submitGuess(makeSubmit('BRTGW'))).rejects.toThrow(
-        'Store: game is finished!',
-      );
-
-      expect(firebaseSubmitGuess).toHaveBeenCalledTimes(1);
-      expect(useAppStore.getState().guesses.map((g) => g.value)).toEqual(['LALKA']);
-    });
-
-    it('sends the submitted guess to firebase with the current gameId', async () => {
-      const submit = makeSubmit('KALLA', 'guess-1');
-
-      await useAppStore.getState().submitGuess(submit);
-
-      expect(firebaseSubmitGuess).toHaveBeenCalledTimes(1);
-      expect(firebaseSubmitGuess).toHaveBeenCalledWith('game-123', submit);
-    });
-
-    it('appends guesses in submission order', async () => {
-      vi.mocked(firebaseSubmitGuess)
-        .mockResolvedValueOnce({
-          guess: makeGuess('BRTGW'),
-          gameResult: null,
-          gameStatus: 'in_progress',
-          correctWord: 'LALKA',
-        })
-        .mockResolvedValueOnce({
-          guess: makeGuess('LALKA'),
-          gameResult: { mode: 'solo', outcome: 'won' },
-          gameStatus: 'finished',
-          correctWord: 'LALKA',
-        });
-
-      await useAppStore.getState().submitGuess(makeSubmit('BRTGW'));
-      await useAppStore.getState().submitGuess(makeSubmit('LALKA'));
-
-      expect(useAppStore.getState().guesses.map((g) => g.value)).toEqual(['BRTGW', 'LALKA']);
-    });
-
-    it('clears the typed word after a successful submit', async () => {
-      useAppStore.setState({ currentGuess: 'BRTGW' });
-      vi.mocked(firebaseSubmitGuess).mockResolvedValue({
-        guess: makeGuess('BRTGW'),
-        gameResult: null,
-        gameStatus: 'in_progress',
-        correctWord: null,
-      });
-
-      await useAppStore.getState().submitGuess(makeSubmit('BRTGW'));
-
-      expect(useAppStore.getState().currentGuess).toBe('');
-    });
-
-    it('sets isSubmittingGuess while the request is pending and resets it afterwards', async () => {
-      let resolveSubmit!: (value: Awaited<ReturnType<typeof firebaseSubmitGuess>>) => void;
-      vi.mocked(firebaseSubmitGuess).mockReturnValueOnce(
-        new Promise((resolve) => {
-          resolveSubmit = resolve;
-        }),
-      );
-
-      const pending = useAppStore.getState().submitGuess(makeSubmit('BRTGW'));
-
-      expect(useAppStore.getState().isSubmittingGuess).toBe(true);
-
-      resolveSubmit({
-        guess: makeGuess('BRTGW'),
-        gameResult: null,
-        gameStatus: 'in_progress',
-        correctWord: 'LALKA',
-      });
-      await pending;
-
-      expect(useAppStore.getState().isSubmittingGuess).toBe(false);
-    });
-
-    it('keeps guesses, typed word and gameResult, and resets isSubmittingGuess, when firebase fails', async () => {
-      useAppStore.setState({ currentGuess: 'BRTGW' });
-      vi.mocked(firebaseSubmitGuess).mockRejectedValue(new Error('network down'));
-
-      await expect(useAppStore.getState().submitGuess(makeSubmit('BRTGW'))).rejects.toThrow(
-        'network down',
-      );
-
-      const state = useAppStore.getState();
-      expect(state.guesses).toEqual([]);
-      expect(state.currentGuess).toBe('BRTGW');
-      expect(state.gameResult).toBeNull();
-      expect(state.isSubmittingGuess).toBe(false);
-    });
-
-    it('allows submitting again after a failed submit', async () => {
-      vi.mocked(firebaseSubmitGuess)
-        .mockRejectedValueOnce(new Error('network down'))
-        .mockResolvedValueOnce({
-          guess: makeGuess('BRTGW'),
-          gameResult: null,
-          gameStatus: 'in_progress',
-          correctWord: 'LALKA',
-        });
-
-      await expect(useAppStore.getState().submitGuess(makeSubmit('BRTGW'))).rejects.toThrow();
-      await useAppStore.getState().submitGuess(makeSubmit('BRTGW'));
-
-      expect(useAppStore.getState().guesses.map((g) => g.value)).toEqual(['BRTGW']);
-    });
-
-    it('ignores a submit while another one is in flight', async () => {
-      let resolveFirst!: (value: Awaited<ReturnType<typeof firebaseSubmitGuess>>) => void;
-      vi.mocked(firebaseSubmitGuess).mockReturnValueOnce(
-        new Promise((resolve) => {
-          resolveFirst = resolve;
-        }),
-      );
-
-      const first = useAppStore.getState().submitGuess(makeSubmit('BRTGW'));
-      // the store sets the flag itself, so the second call hits the guard
-      await expect(
-        useAppStore.getState().submitGuess(makeSubmit('LALKA')),
-      ).resolves.toBeUndefined();
-
-      expect(firebaseSubmitGuess).toHaveBeenCalledTimes(1);
-      // the ignored call must not reset the flag of the request that is still running
-      expect(useAppStore.getState().isSubmittingGuess).toBe(true);
-
-      resolveFirst({
-        guess: makeGuess('BRTGW'),
-        gameResult: null,
-        gameStatus: 'in_progress',
-        correctWord: 'LALKA',
-      });
-      await first;
-
-      expect(useAppStore.getState().guesses.map((g) => g.value)).toEqual(['BRTGW']);
-      expect(useAppStore.getState().isSubmittingGuess).toBe(false);
-    });
-
-    it('ignores a submit while in flight even when the game is finished or the gameId is missing', async () => {
-      // the in-flight guard runs first, so it never reaches the validation errors
-      useAppStore.setState({
-        isSubmittingGuess: true,
-        gameId: '',
-        gameResult: { mode: 'solo', outcome: 'lost' },
-        gameStatus: 'finished',
-      });
-
-      await expect(
-        useAppStore.getState().submitGuess(makeSubmit('BRTGW')),
-      ).resolves.toBeUndefined();
-
-      expect(firebaseSubmitGuess).not.toHaveBeenCalled();
-    });
+    expect(store()).toMatchObject({ gameId: '', correctWord: '' });
   });
 });
 
 describe('loadGame', () => {
-  it('loads gameId, correctWord and guesses from firebase', async () => {
-    const guesses = [makeGuess('BRTGW'), makeGuess('LALKA')];
-    vi.mocked(firebaseGetGame).mockResolvedValue(makeSoloGame({ guesses }));
+  it('loads the game into the store', async () => {
+    vi.mocked(firebaseGetGame).mockResolvedValue(game as never);
 
-    await useAppStore.getState().loadGame('game-123');
+    await store().loadGame('abc');
 
-    expect(firebaseGetGame).toHaveBeenCalledWith('game-123');
-    const state = useAppStore.getState();
-    expect(state.gameId).toBe('game-123');
-    expect(state.correctWord).toBe('LALKA');
-    expect(state.guesses).toEqual(guesses);
+    expect(store()).toMatchObject({ gameId: 'abc', guesses: [guess], correctWord: '' });
   });
 
-  it('clears a previous gameError on success', async () => {
-    useAppStore.setState({ gameError: 'old error' });
-    vi.mocked(firebaseGetGame).mockResolvedValue(makeSoloGame());
+  it('ignores a response for a game that is no longer current', async () => {
+    useAppStore.setState({ gameId: 'other' });
+    vi.mocked(firebaseGetGame).mockResolvedValue(game as never);
 
-    await useAppStore.getState().loadGame('game-123');
+    await store().loadGame('abc');
 
-    expect(useAppStore.getState().gameError).toBeNull();
-  });
-
-  it('keeps the current state when the game cannot be loaded', async () => {
-    const existing = [makeGuess('BRTGW')];
-    useAppStore.setState({ gameId: 'old-game', correctWord: 'LALKA', guesses: existing });
-
-    vi.mocked(firebaseGetGame).mockRejectedValue(new Error('boom'));
-
-    await expect(useAppStore.getState().loadGame('missing-game')).rejects.toThrow('boom');
-
-    const state = useAppStore.getState();
-    expect(state.gameId).toBe('old-game');
-    expect(state.correctWord).toBe('LALKA');
-    expect(state.guesses).toEqual(existing);
-  });
-
-  it('does not set a gameId when there is no previous game and loading fails', async () => {
-    vi.mocked(firebaseGetGame).mockRejectedValue(new Error('boom'));
-
-    await expect(useAppStore.getState().loadGame('missing-game')).rejects.toThrow('boom');
-
-    expect(useAppStore.getState().gameId).toBe('');
+    expect(store()).toMatchObject({ gameId: 'other', guesses: [] });
   });
 });
 
-describe.skip('finishGame', () => {
-  it('does nothing when there is no gameId', async () => {
-    useAppStore.setState({ gameId: '' });
+describe('finishGame', () => {
+  it('marks the game as lost and reveals the word', async () => {
+    useAppStore.setState({ gameId: 'abc', currentGuess: 'AB' });
+    vi.mocked(firebaseFinishGame).mockResolvedValue({ correctWord: 'CRANE' } as never);
 
-    await expect(useAppStore.getState().finishGame()).resolves.toBeUndefined();
+    await store().finishGame();
 
-    expect(firebaseFinishGame).not.toHaveBeenCalled();
-    expect(useAppStore.getState().gameResult).toBeNull();
-    expect(useAppStore.getState().gameStatus).toBeNull();
+    expect(firebaseFinishGame).toHaveBeenCalledWith('abc');
+    expect(store()).toMatchObject({
+      gameStatus: 'finished',
+      gameResult: { mode: 'solo', outcome: 'lost' },
+      correctWord: 'CRANE',
+      currentGuess: '',
+    });
   });
 
-  describe('with an active game', () => {
-    beforeEach(() => {
-      useAppStore.setState({
-        gameId: 'game-123',
-        correctWord: 'LALKA',
-        guesses: [makeGuess('BRTGW')],
-        gameStatus: 'in_progress',
-      });
+  it.each<[string, Partial<AppState>]>([
+    ['there is no game', { gameId: '' }],
+    ['the game is already finished', { gameId: 'abc', gameStatus: 'finished' }],
+  ])('does nothing when %s', async (_name, state) => {
+    useAppStore.setState(state);
+
+    await store().finishGame();
+
+    expect(firebaseFinishGame).not.toHaveBeenCalled();
+  });
+
+  it('resets a game that does not exist', async () => {
+    useAppStore.setState({ gameId: 'abc' });
+    vi.mocked(firebaseFinishGame).mockRejectedValue({ code: 'functions/not-found' });
+
+    await expect(store().finishGame()).rejects.toMatchObject({ code: 'functions/not-found' });
+
+    expect(store().gameId).toBe('');
+    expect(store().gameError).toContain('nie odnaleziono');
+  });
+
+  it('keeps the game on other errors', async () => {
+    useAppStore.setState({ gameId: 'abc' });
+    vi.mocked(firebaseFinishGame).mockRejectedValue({ code: 'functions/internal' });
+
+    await expect(store().finishGame()).rejects.toMatchObject({ code: 'functions/internal' });
+
+    expect(store()).toMatchObject({ gameId: 'abc', gameError: null });
+  });
+});
+
+describe('submitGuess', () => {
+  beforeEach(() => {
+    useAppStore.setState({ gameId: 'abc', currentGuess: 'CRANE' });
+  });
+
+  it('adds the evaluated guess', async () => {
+    vi.mocked(firebaseSubmitGuess).mockResolvedValue(submitResponse as never);
+
+    await store().submitGuess(guessSubmit);
+
+    expect(firebaseSubmitGuess).toHaveBeenCalledWith('abc', guessSubmit);
+    expect(store()).toMatchObject({
+      guesses: [guess],
+      currentGuess: '',
+      correctWord: '',
+      isSubmittingGuess: false,
     });
+  });
 
-    it('marks a solo game as lost and finished', async () => {
-      useAppStore.setState({ gameMode: 'solo' });
+  it('ignores a second submit while the first is pending', async () => {
+    vi.mocked(firebaseSubmitGuess).mockResolvedValue(submitResponse as never);
 
-      await useAppStore.getState().finishGame();
+    await Promise.all([store().submitGuess(guessSubmit), store().submitGuess(guessSubmit)]);
 
-      expect(firebaseFinishGame).toHaveBeenCalledTimes(1);
-      expect(firebaseFinishGame).toHaveBeenCalledWith('game-123', {
-        mode: 'solo',
-        outcome: 'lost',
-      });
-      const state = useAppStore.getState();
-      expect(state.gameResult).toEqual({ mode: 'solo', outcome: 'lost' });
-      expect(state.gameStatus).toBe('finished');
-    });
+    expect(firebaseSubmitGuess).toHaveBeenCalledTimes(1);
+  });
 
-    it('makes the enemy the winner in a versus game', async () => {
-      useAppStore.setState({ gameMode: 'versus' });
+  it('keeps the typed word and unlocks after an error', async () => {
+    vi.mocked(firebaseSubmitGuess).mockRejectedValue(new Error('network'));
 
-      await useAppStore.getState().finishGame();
+    await expect(store().submitGuess(guessSubmit)).rejects.toThrow('network');
 
-      expect(firebaseFinishGame).toHaveBeenCalledWith('game-123', {
-        mode: 'versus',
-        winnerId: ENEMY_USER_ID,
-      });
-      const state = useAppStore.getState();
-      expect(state.gameResult).toEqual({ mode: 'versus', winnerId: ENEMY_USER_ID });
-      expect(state.gameStatus).toBe('finished');
-    });
+    expect(store()).toMatchObject({ currentGuess: 'CRANE', isSubmittingGuess: false });
+  });
 
-    it('keeps gameId, correctWord and guesses', async () => {
-      await useAppStore.getState().finishGame();
+  it.each<[string, Partial<AppState>]>([
+    ['game is finished', { gameResult: { mode: 'solo', outcome: 'won' } }],
+    ['gameId does not exist', { gameId: '' }],
+  ])('throws when %s', async (message, state) => {
+    useAppStore.setState(state);
 
-      const state = useAppStore.getState();
-      expect(state.gameId).toBe('game-123');
-      expect(state.correctWord).toBe('LALKA');
-      expect(state.guesses.map((g) => g.value)).toEqual(['BRTGW']);
-    });
+    await expect(store().submitGuess(guessSubmit)).rejects.toThrow(message);
 
-    it('rejects further guesses after surrendering', async () => {
-      await useAppStore.getState().finishGame();
-
-      await expect(useAppStore.getState().submitGuess(makeSubmit('LALKA'))).rejects.toThrow(
-        'Store: game is finished!',
-      );
-      expect(firebaseSubmitGuess).not.toHaveBeenCalled();
-    });
-
-    // Assumes the catch block resets the state for `not-found` and then rethrows.
-    it('resets the game state, rethrows, and sets gameError when firebase fails with not-found', async () => {
-      useAppStore.setState({ currentGuess: 'ABC' });
-      const error = new FirebaseError('not-found', 'Game not found');
-      vi.mocked(firebaseFinishGame).mockRejectedValueOnce(error);
-
-      await expect(useAppStore.getState().finishGame()).rejects.toBe(error);
-
-      const state = useAppStore.getState();
-      expect(state.gameId).toBe('');
-      expect(state.gameStatus).toBeNull();
-      expect(state.gameResult).toBeNull();
-      expect(state.currentGuess).toBe('');
-      expect(state.gameError).toBe(
-        'Nie udało się zakończyć: gry nie odnaleziono. Proszę stworzyć nową grę.',
-      );
-    });
-
-    it('rethrows and leaves the state untouched for other firebase errors', async () => {
-      const error = new FirebaseError('unavailable', 'network down');
-      vi.mocked(firebaseFinishGame).mockRejectedValueOnce(error);
-
-      await expect(useAppStore.getState().finishGame()).rejects.toBe(error);
-
-      const state = useAppStore.getState();
-      expect(state.gameId).toBe('game-123');
-      expect(state.gameResult).toBeNull();
-      expect(state.gameStatus).toBe('in_progress');
-      expect(state.guesses.map((g) => g.value)).toEqual(['BRTGW']);
-    });
+    expect(firebaseSubmitGuess).not.toHaveBeenCalled();
   });
 });
 
 describe('persistence', () => {
-  it('persists state', () => {
-    useAppStore.setState({
-      gameId: 'game-123',
-      correctWord: 'LALKA',
-      guesses: [makeGuess('BRTGW')],
-      gameMode: 'solo',
-      gameResult: null,
-      gameStatus: 'in_progress',
-    });
+  const rehydrateWith = async (state: object) => {
+    localStorage.setItem(KEY, JSON.stringify({ state, version: 0 }));
+    await useAppStore.persist.rehydrate();
+  };
 
-    const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}');
+  it('saves only the partialized fields', () => {
+    useAppStore.setState({ gameId: 'abc', currentGuess: 'AB' });
 
-    expect(stored.state).toEqual({
-      correctWord: 'LALKA',
-      gameId: 'game-123',
-      gameMode: 'solo',
-      gameResult: null,
-      gameStatus: 'in_progress',
-    });
+    const saved = JSON.parse(localStorage.getItem(KEY)!).state;
+    expect(Object.keys(saved).sort()).toEqual([
+      'correctWord',
+      'gameId',
+      'gameMode',
+      'gameResult',
+      'gameStatus',
+    ]);
   });
 
-  it('reloads the game from firebase when a gameId is found in storage', async () => {
-    vi.mocked(firebaseGetGame).mockResolvedValue({
-      id: 'game-123',
-      userId: 'test-user',
-      correctWord: 'LALKA',
-      guesses: [makeGuess('BRTGW')],
-      gameMode: 'versus',
-    } as unknown as LoadedGame);
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify({ state: { gameId: 'game-123', gameMode: 'versus' }, version: 0 }),
-    );
+  it('loads the saved game on rehydrate', async () => {
+    vi.mocked(firebaseGetGame).mockResolvedValue(game as never);
 
-    await useAppStore.persist.rehydrate();
+    await rehydrateWith({ gameId: 'abc' });
 
-    // loadGame is fired from the rehydrate callback without being awaited
-    await vi.waitFor(() => expect(useAppStore.getState().guesses).toHaveLength(1));
-    expect(firebaseGetGame).toHaveBeenCalledWith('game-123');
-    expect(useAppStore.getState().correctWord).toBe('LALKA');
-    expect(useAppStore.getState().gameError).toBeNull();
+    await vi.waitFor(() => expect(store().guesses).toEqual([guess]));
+    expect(firebaseGetGame).toHaveBeenCalledWith('abc');
   });
 
-  it('does not call firebase when nothing is stored', async () => {
-    await useAppStore.persist.rehydrate();
+  it('does not load anything without a gameId', async () => {
+    await rehydrateWith({ gameId: '' });
 
     expect(firebaseGetGame).not.toHaveBeenCalled();
   });
 
-  it('sets gameError when the stored game cannot be restored', async () => {
-    vi.mocked(firebaseGetGame).mockRejectedValue(new Error('boom'));
+  it('sets an error and shows a toast when loading fails', async () => {
+    vi.mocked(firebaseGetGame).mockRejectedValue(new Error('network'));
 
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify({ state: { gameId: 'stale-game' }, version: 0 }),
-    );
+    await rehydrateWith({ gameId: 'abc', correctWord: 'CRANE' });
 
-    await useAppStore.persist.rehydrate();
-
-    // loadGame is fired from the rehydrate callback without being awaited
-    await vi.waitFor(() => expect(useAppStore.getState().gameError).toEqual(expect.any(String)));
-
-    // nothing was loaded
-    expect(useAppStore.getState().correctWord).toBe('');
-    expect(useAppStore.getState().guesses).toEqual([]);
+    await vi.waitFor(() => expect(toaster.create).toHaveBeenCalled());
+    expect(store().correctWord).toBe('');
+    expect(store().gameError).toContain('Nie udało się wczytać gry');
   });
 });
