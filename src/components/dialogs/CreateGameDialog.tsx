@@ -149,7 +149,7 @@ export const CreateGameDialog = () => {
                     // onClick={() => handleCreateGame('versus')}
                     loadingText="Tworzenie..."
                   >
-                    Znajdź przeciwnika (juz wkrótce 👨🏼‍💻)
+                    Znajdź przeciwnika (już wkrótce 👨🏼‍💻)
                   </Button>
                 </Stack>
                 {/* <HStack filter="grayscale(100%)">
