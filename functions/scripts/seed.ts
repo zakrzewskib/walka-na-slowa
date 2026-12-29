@@ -3,7 +3,7 @@ import { getFirestore } from 'firebase-admin/firestore';
 import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 
-const WORD_PATTERN = /^\p{L}{5}$/u; // exactly 5 letters, Polish ones included
+const WORD_PATTERN = /^[A-ZĄĆĘŁŃÓŚŹŻ]{5}$/; // exactly 5 letters, Polish ones included
 const MAX_LIST_BYTES = 1_000_000; // Firestore document limit is 1 MiB
 
 const { values: args } = parseArgs({
