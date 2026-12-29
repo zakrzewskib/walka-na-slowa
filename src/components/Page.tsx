@@ -11,7 +11,7 @@ export const Page = ({ children }: { children: ReactNode }) => {
       w="full"
       mx="auto"
       paddingInline={responsiveInlinePadding}
-      paddingBottom="2"
+      paddingBottom={{ base: '4', md: '2' }}
     >
       {children}
     </VStack>
