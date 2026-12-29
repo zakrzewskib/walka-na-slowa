@@ -15,7 +15,7 @@ jobs:
 
   deploy:
     needs: ci
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/test-deploy'
     runs-on: ubuntu-latest
     env:
       FIREBASE_PROJECT: walka-na-slowa
