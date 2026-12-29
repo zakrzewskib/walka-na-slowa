@@ -1,7 +1,6 @@
-import { getFunctions, httpsCallable } from 'firebase/functions';
+import { httpsCallable } from 'firebase/functions';
 import type { GameMode, GameResult, GameStatus, Guess, GuessSubmit } from '../../types';
-
-const functions = getFunctions();
+import { functions } from '../firebase';
 
 export async function callCreateGame(gameMode: GameMode, userId: string) {
   const fn = httpsCallable<{ gameMode: GameMode; userId: string }, { gameId: string }>(
@@ -22,4 +21,15 @@ export async function callSubmitGuess(gameId: string, guess: GuessSubmit) {
     }
   >(functions, 'submitGuess');
   return (await fn({ gameId, guess })).data;
+}
+
+export async function callFinishGame(gameId: string) {
+  const fn = httpsCallable<
+    { gameId: string },
+    {
+      correctWord: string;
+      gameResult: GameResult;
+    }
+  >(functions, 'finishGame');
+  return (await fn({ gameId })).data;
 }

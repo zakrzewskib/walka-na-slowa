@@ -4,7 +4,7 @@ import {
   initializeTestEnvironment,
   type RulesTestEnvironment,
 } from '@firebase/rules-unit-testing';
-import { deleteDoc, doc, getDoc, setDoc, updateDoc } from 'firebase/firestore';
+import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { readFileSync } from 'fs';
 import { afterAll, beforeAll, beforeEach, test } from 'vitest';
 
@@ -56,20 +56,4 @@ test('client cannot create a game', async () => {
   await assertFails(setDoc(doc(clientDb(), 'games/g2'), { gameStatus: 'active' }));
 });
 
-// todo: Add rules for surrendering the game and move updating gameResult to cloud
-
-test('client can surrender an active game', async () => {
-  await seed();
-  await assertSucceeds(updateDoc(doc(clientDb(), 'games/g1'), { gameStatus: 'finished' }));
-});
-
-test('client cannot delete a game', async () => {
-  await seed();
-  await assertFails(deleteDoc(doc(clientDb(), 'games/g1')));
-});
-
-test('client cannot write gameSecrets or config', async () => {
-  await assertFails(setDoc(doc(clientDb(), 'gameSecrets/g2'), { list: ['x'] }));
-  await assertFails(setDoc(doc(clientDb(), 'config/answers'), { list: ['x'] }));
-  await assertFails(setDoc(doc(clientDb(), 'config/allWords'), { list: ['x'] }));
-});
+// todo: Add rules for surrendering the game

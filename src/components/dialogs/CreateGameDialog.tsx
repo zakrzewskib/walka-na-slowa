@@ -1,11 +1,14 @@
 import { Button, Dialog, Portal, Stack, VStack } from '@chakra-ui/react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CURRENT_USER_ID, ENEMY_USER_ID } from '../../constants';
 import { useAppStore } from '../../store/store';
 import type { GameMode } from '../../types';
 import { ErrorAlert } from '../alerts/ErrorAlert';
+import { Confetti } from '../animations/confetti/Confetti';
+import { SadConfetti } from '../animations/confetti/SadConfetti';
 import { CorrectWord } from '../CorrectWord';
 import { gameResultToText } from './CreateGameDialog.utils';
+import { CreateGameDialogInfo } from './CreateGameDialogInfo';
 
 export const CreateGameDialog = () => {
   const gameStatus = useAppStore((state) => state.gameStatus);
@@ -21,6 +24,33 @@ export const CreateGameDialog = () => {
   const visibleResult = !gameId || gameError || error ? null : gameResult;
   const isOpen = gameStatus == 'waiting_for_opponent' || !gameStatus || gameStatus === 'finished';
   const isGameFinished = gameId && !gameError && !error && gameStatus === 'finished';
+
+  const title = gameResultToText(visibleResult, CURRENT_USER_ID, ENEMY_USER_ID);
+  const [titleText, titleEmoji] = title.split(/ (?=😭|🏆$)/);
+
+  const emojiRef = useRef<HTMLDivElement>(null);
+  const [confettiLocation, setConfettiLocation] = useState<{ x: number; y: number }>();
+
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      const target = emojiRef.current?.getBoundingClientRect();
+      if (!target) return;
+
+      if (gameStatus !== 'finished' || !isOpen) {
+        return;
+      }
+
+      setConfettiLocation({
+        x: target.left + target.width / 2 - 4,
+        y: target.top + target.height / 2 - 10,
+      });
+    });
+
+    return () => {
+      setConfettiLocation(undefined);
+      cancelAnimationFrame(frame);
+    };
+  }, [gameStatus, isOpen]);
 
   async function handleCreateGame(gameMode: GameMode) {
     setPendingMode(gameMode);
@@ -52,6 +82,7 @@ export const CreateGameDialog = () => {
       lazyMount
       unmountOnExit
       size={{ smDown: 'xs', sm: 'md' }}
+      scrollBehavior="inside"
     >
       <Portal>
         <Dialog.Backdrop />
@@ -63,7 +94,13 @@ export const CreateGameDialog = () => {
             <Dialog.Header>
               <Dialog.Title>
                 {/* todo: Add Szukanie przeciwnika text */}
-                {gameResultToText(visibleResult, CURRENT_USER_ID, ENEMY_USER_ID)}
+                {titleText}
+                {titleEmoji && (
+                  <>
+                    {' '}
+                    <span ref={emojiRef}>{titleEmoji}</span>
+                  </>
+                )}
               </Dialog.Title>
             </Dialog.Header>
 
@@ -79,6 +116,14 @@ export const CreateGameDialog = () => {
               </Dialog.Body>
             )}
 
+            <CreateGameDialogInfo />
+
+            {confettiLocation && gameResult?.mode === 'solo' && gameResult.outcome === 'won' ? (
+              <Confetti origin={confettiLocation} />
+            ) : (
+              <SadConfetti origin={confettiLocation} />
+            )}
+
             {isGameFinished && <CorrectWord />}
 
             <Dialog.Footer justifyContent="center">
@@ -92,18 +137,19 @@ export const CreateGameDialog = () => {
                     disabled={pendingMode !== null}
                     loadingText="Tworzenie..."
                   >
-                    {gameResult ? 'Zagraj ponownie' : 'Zagraj samemu'}
+                    {/* todo: Change to Zagraj samemu when versus mode is enabled */}
+                    {gameResult ? 'Zagraj ponownie' : 'Zagraj'}
                   </Button>
 
                   <Button
-                    onClick={() => handleCreateGame('versus')}
                     data-testid="create-game-dialog-btn-versus"
                     colorPalette="blackAlpha" // better for accessibility
                     loading={pendingMode === 'versus'}
                     disabled={true} // todo: Implement versus mode
+                    // onClick={() => handleCreateGame('versus')}
                     loadingText="Tworzenie..."
                   >
-                    Znajdź przeciwnika (wkrótce 👨🏼‍💻)
+                    Znajdź przeciwnika (już wkrótce 👨🏼‍💻)
                   </Button>
                 </Stack>
                 {/* <HStack filter="grayscale(100%)">

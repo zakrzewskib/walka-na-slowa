@@ -3,7 +3,7 @@ import type { GameResult } from '../../types';
 const TEXT = {
   start: 'Rozpocznij grę',
   win: 'Wygrana! 🏆',
-  loss: 'Przegrana! 😭', // todo: Add "Przegrałeś/Przegrałaś/Przegrałoś" when user logs in
+  loss: 'Przegrana! 😭', // todo: Add "Przegrałeś/Przegrałaś" when user logs in
   draw: 'Remis! 🤝',
 } as const;
 

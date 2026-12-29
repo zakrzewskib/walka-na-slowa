@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { toaster } from '../components/ui/toaster';
 import { logger } from '../logger/logger';
 import { createGameSlice } from './gameSlice';
 import { createGuessSlice } from './guessSlice';
@@ -30,8 +31,17 @@ export const useAppStore = create<AppState>()(
         state.loadGame(state.gameId).catch((error) => {
           logger.error('Store: Could not load game on rehydrate', error);
 
+          // todo: Add state for popup visibility to not display 2 messages
           useAppStore.setState({
-            gameError: 'Nie udało się wczytać gry. Proszę stworzyć nową grę lub odświeżyć stronę.',
+            gameError: 'Nie udało się wczytać gry. Proszę stworzyć nową grę lub odświeżyć stronę.', // only visible in the popup
+            correctWord: '',
+          });
+
+          toaster.create({
+            title: 'Nie udało się wczytać gry.',
+            description: 'Proszę zakończyć grę i stworzyć nową lub odświeżyć stronę.',
+            type: 'error',
+            closable: true,
           });
         });
       },

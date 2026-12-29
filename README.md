@@ -1,6 +1,6 @@
 # Words duel (Walka na słowa)
 
-## Setup
+## Dependencies
 
 Vite + React
 node v25.0.0 (as referenced in .nvmrc)
@@ -15,58 +15,44 @@ How to test: `pnpm run test`
 
 How to run e2e tests with firebase emulators: `pnpm run test:e2e`
 
-If you want to run only tests of specific file modify your package.json:
-
-```json
-"test": "vitest run tests/<name>.test.ts"
-```
+If you want to run only tests of specific file you can modify your package.json: `"test": "vitest run tests/<name>.test.ts"`
 
 ## Git strategy
 
 Branching strategy:
 
 ```
-main → production
-develop → active work
-feature/* → features
-fix/* → bugfixes
-reformat/* → code cleanup/renaming
+main - production
+develop - active work
+feature/* - features
+fix/* - bugfixes
+reformat/* - code cleanup/renaming
 ```
 
-Branch naming convention:
+Branch naming convention: `<type>/#<issue number>-branch-name`
 
-```
-<type>/#<issue number>-branch-name
-```
+Commit naming convention: `#<issue-number>: commit message`
 
-Commit naming convention:
+### Code Review:
 
-```
-#<issue-number>: commit message
-```
-
-Code review will be done by AI: by ChatGPT or Claude Sonnet etc.
-(CodeRabbit or reviewdog will be considered for the future).
+Code review will be done by AI: by ChatGPT or Claude Sonnet etc. (CodeRabbit or reviewdog will be considered for the future).
 
 Prompt:
 
-Please review the code like senior frontend dev - I'll give you git diff. Add -<yourName(which llm are you)> v.<your-version> at the end of the comments related to given file. Only add comments with fixes and improvements, list comments with '-', skip positive comments. Ignore todo comments in the code.
+`Please review the code like senior frontend dev - I'll give you git diff. Add -<yourName(which llm are you)> v.<your-version> at the end of the comments related to given file. Only add comments with fixes and improvements, list comments with '-', skip positive comments. Ignore todo comments in the code.`
 
 How to get diff:
 
-```
-git diff "develop...$(git rev-parse --abbrev-ref HEAD)" -- . ':(exclude)pnpm-lock.yaml' | pbcopy
-```
+`git diff "develop...$(git rev-parse --abbrev-ref HEAD)" -- . ':(exclude)pnpm-lock.yaml' | pbcopy`
 
 Pull request will have CI (checks) and it will be merged with all commits preserved.
 
 ## Issues strategy
 
-Github issues with tickets that have labels for story points:
+Github issues + Github projects will be used to track issues.
+Default sizing will be used: XS, S, M, L, XL.
 
-```
-story-point:<value>
-```
+Story points can be used additionally and will be estimated like described below:
 
 1 story point ≈ 2h of focused work
 2 points → 4h
@@ -78,21 +64,34 @@ story-point:<value>
 
 ### Firebase emulators
 
-To run development process with emulators connected run scripts: "emulators:start" and in parallel: "dev:emulators".
-
-Important note - to have newest version possible of functions run build script inside functions dir run: (also in parallel) "functions:build"
-
-You can also use `dev:full`.
+To run development process with emulators connected run `dev:full`. This script includes ` "concurrently -k \"pnpm run functions:build\" \"pnpm run emulators:start\" \"pnpm run dev:emulators\""`: building functions subproject, running emulators and running vite.
 
 Emulators data can be preserved in the emulator-data directory using `emulators:export`.
 
-When you run emulators you can add data manually using ui emulator.
+When you run emulators you can add data manually using ui emulator on a given port.
 
-To have a words config doc run `seed:dev` after you run `dev:full`. seed:dev runs in a second terminal and needs functions/assets/answers.txt and all_words.txt, which are gitignored.
+To have a words config doc run `seed:dev` after you run `dev:full`. `seed:dev` runs in a second terminal and needs functions/assets/answers.txt and all_words.txt, which are gitignored.
 
-## Deployment (not started yet)
+## Deployment
 
-To deploy firebase cloud functions use `deploy --only functions,firestore:rules` and set your plan to Blaze pay-as-you-go.
+- Set firebase project plan to Blaze (pay-as-you-go), then add a budget alert.
+- Register a web app and put its config in `.env` with `VITE_USE_FIREBASE_EMULATOR=false`.
+- Log in and link the project: `pnpm exec firebase login`, then `pnpm exec firebase use --add`.
+- Log in for seeding (requires the Google Cloud CLI auth): `gcloud auth application-default login`.
+
+- Deploy rules and indexes: `pnpm exec firebase deploy --only firestore`
+- Seed the database (first release and whenever the word lists change): `pnpm seed:prod --project walka-na-slowa`
+- Build the app and functions: `pnpm build && pnpm functions:build:once`
+- Deploy functions: `pnpm exec firebase deploy --only functions`
+- Deploy hosting: `pnpm exec firebase deploy --only hosting`
+
+### Test
+
+- Run `pnpm dev` and play against the real backend with all settings in the `.env` file.
+
+### Disable
+
+To disable hoisting run: `pnpm exec firebase hosting:disable --project walka-na-slowa`
 
 ## Resources
 

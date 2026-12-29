@@ -29,7 +29,7 @@ import { getSoloGameResult, getWordResult, WORD_LENGTH } from './gameLogic';
 // functions should each use functions.runWith({ maxInstances: 10 }) instead.
 // In the v1 API, each function can only serve one request per container, so
 // this will be the maximum concurrent request count.
-setGlobalOptions({ maxInstances: 10 });
+setGlobalOptions({ maxInstances: 3, region: 'europe-central2' });
 
 // initialization
 if (!getApps().length) initializeApp();
@@ -199,6 +199,58 @@ export const submitGuess = onCall(async (request) => {
       gameStatus: gameResult ? 'finished' : 'in_progress',
       // reveal the word only once the game is over
       correctWord: gameResult ? correctWord : null,
+    };
+  });
+});
+
+// ---------- finishGame ----------
+export const finishGame = onCall(async (request) => {
+  const { gameId } = (request.data ?? {}) as {
+    gameId?: string;
+  };
+
+  if (!gameId) {
+    throw new HttpsError('invalid-argument', 'gameId is required');
+  }
+
+  const db = getFirestore();
+  const gameRef = db.doc(`games/${gameId}`);
+  const secretRef = db.doc(`gameSecrets/${gameId}`);
+
+  return db.runTransaction(async (tx) => {
+    const [gameSnap, secretSnap] = await tx.getAll(gameRef, secretRef);
+
+    if (!gameSnap.exists || !secretSnap.exists) {
+      throw new HttpsError('not-found', `Game ${gameId} does not exist`);
+    }
+
+    const game = gameSnap.data()!;
+    const correctWord = (secretSnap.data()!.correctWord as string).toUpperCase();
+
+    if (game.gameStatus === 'finished') {
+      throw new HttpsError('failed-precondition', 'Game is already finished');
+    }
+
+    // todo: auth
+    const userId = 'user1';
+    if (!game.playerIds.includes(userId)) {
+      throw new HttpsError('permission-denied', 'Not a player of this game');
+    }
+
+    const now = Timestamp.now();
+
+    // todo: Add mode check
+    const gameResult = { mode: 'solo', outcome: 'lost' };
+    tx.update(gameRef, {
+      gameResult: gameResult,
+      gameStatus: 'finished',
+      correctWord: correctWord,
+      finishedAt: now,
+    });
+
+    return {
+      gameResult,
+      correctWord,
     };
   });
 });

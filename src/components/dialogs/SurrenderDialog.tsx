@@ -1,5 +1,7 @@
 import { Button, CloseButton, Dialog, HStack, Portal } from '@chakra-ui/react';
+import type { FirebaseError } from 'firebase/app';
 import { useRef, useState } from 'react';
+import { NON_EXISTING_GAME_ERROR_CODE_WHEN_FINISHING_THE_GAME } from '../../store/gameSlice';
 import { useAppStore } from '../../store/store';
 import { ErrorAlert } from '../alerts/ErrorAlert';
 
@@ -11,7 +13,7 @@ interface SurrenderDialogProps {
 export const SurrenderDialog = ({ isOpen, onClose }: SurrenderDialogProps) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const surrenderGame = useAppStore((state) => state.surrenderGame);
+  const finishGame = useAppStore((state) => state.finishGame);
   const ref = useRef<HTMLButtonElement | null>(null);
   const gameMode = useAppStore((state) => state.gameMode);
 
@@ -20,10 +22,16 @@ export const SurrenderDialog = ({ isOpen, onClose }: SurrenderDialogProps) => {
     setError('');
 
     try {
-      await surrenderGame();
+      await finishGame();
       onClose();
-    } catch {
-      setError('Nie udało się zakończyć gry. Proszę spróbować ponownie lub odświeżyć stronę.');
+    } catch (error) {
+      const err = error as unknown as FirebaseError;
+      // close the dialog when trying to finish non existing game
+      if (err.code === NON_EXISTING_GAME_ERROR_CODE_WHEN_FINISHING_THE_GAME) {
+        onClose();
+      } else {
+        setError('Nie udało się zakończyć gry. Proszę spróbować ponownie lub odświeżyć stronę.');
+      }
     } finally {
       setLoading(false);
     }

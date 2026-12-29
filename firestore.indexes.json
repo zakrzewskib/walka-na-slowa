@@ -1,0 +1,4 @@
+{
+  "indexes": [],
+  "fieldOverrides": [{ "collectionGroup": "config", "fieldPath": "list", "indexes": [] }]
+}

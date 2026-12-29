@@ -53,8 +53,8 @@ export const KeyboardKeyItem = memo(function KeyboardKeyItem({
       color={calculateColor(status)}
       size="xs" // only matters on sm breakpoint
       mdDown={{
-        flex: '1',
-        width: 'full',
+        flex: value === 'Enter' ? '2' : value === 'Backspace' ? '1.5' : '1',
+        width: 'auto',
         flexShrink: 1,
         fontSize: calculateFontSizeMdDown(value),
       }}

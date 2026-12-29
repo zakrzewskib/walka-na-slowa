@@ -1,4 +1,12 @@
-import { patchStore, persistedState, storeValue, submitWord, surrender } from '../support/helpers';
+import { WRONG_WORD } from '../support/constants';
+import {
+  patchStore,
+  persistedState,
+  pressEnter,
+  storeValue,
+  surrender,
+  typeWord,
+} from '../support/helpers';
 import { sel } from '../support/selectors';
 
 // todo: Add versus mode
@@ -29,7 +37,9 @@ describe('Surrender', () => {
   });
 
   it('marks the game as lost and finished when the user answers "Tak"', () => {
-    submitWord('BRTGW');
+    // a correct guess would end the game and disable the surrender button
+    typeWord(WRONG_WORD);
+    pressEnter();
     storeValue((s) => s.guesses.length).should('eq', 1);
 
     surrender();
@@ -56,7 +66,7 @@ describe('Surrender', () => {
 
   it('shows a loading state and disables both buttons while surrendering', () => {
     patchStore({
-      surrenderGame: () => new Promise<void>((resolve) => setTimeout(resolve, 500)),
+      finishGame: () => new Promise<void>((resolve) => setTimeout(resolve, 500)),
     });
 
     surrender();
@@ -69,7 +79,7 @@ describe('Surrender', () => {
   });
 
   it('shows an error in the dialog and keeps it open when surrendering fails', () => {
-    patchStore({ surrenderGame: () => Promise.reject(new Error('boom')) });
+    patchStore({ finishGame: () => Promise.reject(new Error('boom')) });
 
     surrender();
     cy.get(sel.surrenderDialog).contains('button', 'Tak').click();
@@ -87,7 +97,7 @@ describe('Surrender', () => {
   });
 
   it('does not show the previous error when the dialog is reopened', () => {
-    patchStore({ surrenderGame: () => Promise.reject(new Error('boom')) });
+    patchStore({ finishGame: () => Promise.reject(new Error('boom')) });
 
     surrender();
     cy.get(sel.surrenderDialog).contains('button', 'Tak').click();
