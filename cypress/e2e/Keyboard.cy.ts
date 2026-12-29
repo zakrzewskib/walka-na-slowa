@@ -1,5 +1,5 @@
 import { WORD_LENGTH } from '../../src/constants';
-import { availableWords } from '../support/constants';
+import { AVAILABLE_WORDS } from '../support/constants';
 import {
   allKeysShouldBe,
   currentGuess,
@@ -94,7 +94,7 @@ describe('Keyboard - submitting', () => {
   });
 
   it('submits a full word and clears the typed letters', () => {
-    typeWord(availableWords[0]);
+    typeWord(AVAILABLE_WORDS[0]);
     pressEnter();
     guessCount().should('eq', 1);
     currentGuess().should('eq', '');
@@ -102,13 +102,13 @@ describe('Keyboard - submitting', () => {
   });
 
   it('submits with the physical Enter key', () => {
-    typePhysical(`${availableWords[0]}{enter}`);
+    typePhysical(`${AVAILABLE_WORDS[0]}{enter}`);
     guessCount().should('eq', 1);
   });
 
   it('shows a toast when submitting fails', () => {
     patchStore({ submitGuess: () => Promise.reject(new Error('boom')) });
-    typeWord(availableWords[0]);
+    typeWord(AVAILABLE_WORDS[0]);
     pressEnter();
     cy.get(sel.toaster).should('contain.text', 'Nie udało się zgadnąć');
     key('Enter').should('be.enabled');

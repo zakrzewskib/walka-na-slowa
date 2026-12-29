@@ -76,8 +76,9 @@ function loadWords() {
   if (args.test === args.file) throw new Error('Use exactly one of --test or --file');
 
   if (args.test) {
-    const words = ['LALKA', 'HOTEL', 'FLESZ'];
-    return { answers: words, allWords: words };
+    const answers = ['LALKA', 'HOTEL', 'FLESZ'];
+    const words = ['LALKA', 'HOTEL', 'FLESZ', 'KOTEK'];
+    return { answers: answers, allWords: words };
   }
 
   const answers = readWords('assets/answers.txt');

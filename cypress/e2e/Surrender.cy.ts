@@ -1,4 +1,4 @@
-import { availableWords } from '../support/constants';
+import { WRONG_WORD } from '../support/constants';
 import {
   patchStore,
   persistedState,
@@ -37,7 +37,8 @@ describe('Surrender', () => {
   });
 
   it('marks the game as lost and finished when the user answers "Tak"', () => {
-    typeWord(availableWords[0]);
+    // a correct guess would end the game and disable the surrender button
+    typeWord(WRONG_WORD);
     pressEnter();
     storeValue((s) => s.guesses.length).should('eq', 1);
 
