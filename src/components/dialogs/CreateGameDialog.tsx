@@ -82,6 +82,7 @@ export const CreateGameDialog = () => {
       lazyMount
       unmountOnExit
       size={{ smDown: 'xs', sm: 'md' }}
+      scrollBehavior="inside"
     >
       <Portal>
         <Dialog.Backdrop />
