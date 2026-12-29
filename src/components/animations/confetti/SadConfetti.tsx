@@ -28,7 +28,6 @@ const targets = Array.from({ length: PIECES }, (_, i) => {
 });
 
 type SadConfettiProps = {
-  /** Start point in viewport pixels. Defaults to the centre of the positioned parent. */
   origin?: { x: number; y: number };
 };
 

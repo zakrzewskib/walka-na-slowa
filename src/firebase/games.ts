@@ -86,7 +86,7 @@ export async function firebaseFinishGame(gameId: string) {
 
     return { gameResult, correctWord };
   } catch (error) {
-    logger.error('Error updating game', { gameId, error });
+    logger.error('Error finishing game', { gameId, error });
     throw error;
   }
 }

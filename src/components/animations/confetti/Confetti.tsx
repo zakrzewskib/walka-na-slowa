@@ -1,6 +1,5 @@
 // https://purecss.com/confetti
 
-// https://purecss.com/confetti/#variant-1-code
 import { Box, Portal } from '@chakra-ui/react';
 import { keyframes } from '@emotion/react';
 
@@ -55,7 +54,6 @@ const SHOTS = [
 ];
 
 type ConfettiProps = {
-  /** Start point in viewport pixels. Defaults to the bottom centre of the screen. */
   origin?: { x: number; y: number };
 };
 
@@ -72,6 +70,7 @@ export const Confetti = ({ origin }: ConfettiProps) => (
           <Box
             key={i}
             position="fixed"
+            zIndex="max"
             left={origin ? `${origin.x - width / 2}px` : '50%'}
             top={origin ? `${origin.y - height / 2}px` : undefined}
             bottom={origin ? undefined : '16px'}

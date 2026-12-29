@@ -38,7 +38,6 @@ export const KeyboardKeyItem = memo(function KeyboardKeyItem({
       display="flex"
       alignItems="center"
       justifyContent="center"
-      // alignSelf={value === 'Enter' ? 'flex-start' : 'unset'}
       cursor="pointer"
       userSelect="none" // Stop the letter from being highlighted on double-click or long-press
       touchAction="manipulation" // Disable double-tap zoom and the tap delay on mobile
