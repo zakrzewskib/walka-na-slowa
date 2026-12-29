@@ -36,7 +36,7 @@ export const CreateGameDialog = () => {
       const target = emojiRef.current?.getBoundingClientRect();
       if (!target) return;
 
-      if (gameStatus !== 'finished') {
+      if (gameStatus !== 'finished' || !isOpen) {
         return;
       }
 
@@ -50,7 +50,7 @@ export const CreateGameDialog = () => {
       setConfettiLocation(undefined);
       cancelAnimationFrame(frame);
     };
-  }, [gameStatus]);
+  }, [gameStatus, isOpen]);
 
   async function handleCreateGame(gameMode: GameMode) {
     setPendingMode(gameMode);
