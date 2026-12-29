@@ -1,5 +1,3 @@
-// todo: use types from main src
-// todo: Add tests
 interface LetterResult {
   value: string;
   exists: boolean;
@@ -15,7 +13,7 @@ type GameResult =
   | { mode: 'versus'; winnerId: string | null }
   | null;
 
-const MAX_GUESSES = 6;
+export const MAX_GUESSES = 6;
 export const WORD_LENGTH = 5;
 
 export function getWordResult(rawGuess: string, rawCorrectWord: string): EvaluatedGuess {
@@ -67,7 +65,7 @@ export function getSoloGameResult(
   guessesCount: number,
   correctWord: string,
 ): GameResult {
-  if (guess === correctWord) return { mode: 'solo', outcome: 'won' };
+  if (guess.toUpperCase() === correctWord.toUpperCase()) return { mode: 'solo', outcome: 'won' };
   if (guessesCount >= MAX_GUESSES) return { mode: 'solo', outcome: 'lost' };
   return null;
 }
