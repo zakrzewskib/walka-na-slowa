@@ -3,28 +3,86 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "packageManager": "pnpm@10.33.2",
   "scripts": {
     "dev": "vite",
+    "dev:emulators": "cross-env VITE_USE_FIREBASE_EMULATOR=true vite",
+    "emulators:start": "firebase emulators:start --import=./emulator-data --export-on-exit",
+    "functions:build": "pnpm --dir functions exec tsc --watch",
+    "functions:build:once": "pnpm --dir functions exec tsc",
+    "dev:full": "concurrently -k \"pnpm run functions:build\" \"pnpm run emulators:start\" \"pnpm run dev:emulators\"",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "typecheck": "tsc --noEmit",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "preview": "vite preview",
+    "prepare": "husky",
+    "test": "vitest run --exclude \"**/*.rules.test.ts\"",
+    "test:rules": "firebase emulators:exec --only firestore --project demo-test \"vitest run --dir src/firebase/tests\"",
+    "coverage": "vitest run --coverage --exclude \"**/*.rules.test.ts\"",
+    "e2e:specific-file": "cypress run --spec cypress/e2e/<name>.cy.ts",
+    "e2e": "cypress run",
+    "e2e:open": "cypress open",
+    "e2e:ci": "start-server-and-test dev:emulators http://localhost:5173 e2e",
+    "e2e:ci:open": "start-server-and-test dev:emulators http://localhost:5173 e2e:open",
+    "test:e2e": "pnpm run functions:build:once && cross-env VITE_USE_FIREBASE_EMULATOR=true VITE_FIREBASE_PROJECT_ID=demo-walka-na-slowa firebase emulators:exec --project demo-walka-na-slowa \"pnpm seed:test && pnpm run e2e:ci\"",
+    "test:e2e:interactive": "pnpm run functions:build:once && cross-env VITE_USE_FIREBASE_EMULATOR=true VITE_FIREBASE_PROJECT_ID=demo-walka-na-slowa firebase emulators:exec --project demo-walka-na-slowa \"pnpm seed:test && pnpm run e2e:ci:open\"",
+    "seed": "pnpm --dir functions exec tsx scripts/seed.ts",
+    "seed:test": "VITE_USE_FIREBASE_EMULATOR=true pnpm seed --test --project demo-walka-na-slowa",
+    "seed:dev": "VITE_USE_FIREBASE_EMULATOR=true pnpm seed --project walka-na-slowa --file",
+    "seed:prod": "pnpm seed --prod --file",
+    "emulators:export": "firebase emulators:export ./emulator-data --force"
   },
   "dependencies": {
+    "@chakra-ui/cli": "^3.32.0",
+    "@chakra-ui/react": "^3.32.0",
+    "@emotion/react": "^11.14.0",
+    "firebase": "^12.19.0",
+    "next-themes": "^0.4.6",
     "react": "^19.2.0",
-    "react-dom": "^19.2.0"
+    "react-dom": "^19.2.0",
+    "react-icons": "^5.5.0",
+    "uuid": "^13.0.0",
+    "zustand": "^5.0.15"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.1",
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "@testing-library/jest-dom": "^6.9.1",
     "@types/node": "^24.10.1",
     "@types/react": "^19.2.5",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^5.1.1",
+    "@vitest/coverage-v8": "4.0.18",
+    "axe-core": "^4.11.1",
+    "concurrently": "^10.0.7",
+    "cross-env": "^10.1.0",
+    "cypress": "^15.10.0",
+    "cypress-axe": "^1.7.0",
     "eslint": "^9.39.1",
     "eslint-plugin-react-hooks": "^7.0.1",
     "eslint-plugin-react-refresh": "^0.4.24",
+    "firebase-tools": "^15.30.2",
     "globals": "^16.5.0",
+    "husky": "^9.1.7",
+    "jsdom": "^28.0.0",
+    "lint-staged": "^16.2.7",
+    "prettier": "^3.8.1",
+    "start-server-and-test": "^2.1.3",
+    "tsx": "^4.23.15",
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.46.4",
-    "vite": "^7.2.4"
+    "vite": "^7.2.4",
+    "vitest": "^4.0.18"
+  },
+  "lint-staged": {
+    "*.{ts,tsx}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{json,md,css,scss,html}": [
+      "prettier --write"
+    ]
   }
 }

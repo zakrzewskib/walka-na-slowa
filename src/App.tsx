@@ -1,35 +1,35 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import { Box, HStack, VStack } from '@chakra-ui/react';
+import { CreateGameDialog } from './components/dialogs/CreateGameDialog';
+import { GameBoard } from './components/GameBoard/GameBoard';
+import { Keyboard } from './components/Keyboard/Keyboard';
+import { SurrenderButton } from './components/SurrenderButton';
+import { Toaster } from './components/ui/toaster';
+import { Layout } from './layout/Layout';
 
 function App() {
-  const [count, setCount] = useState(0)
-
   return (
     <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
+      <Toaster />
+      <Layout>
+        <CreateGameDialog />
+        {/* todo: Add finished dialog (has create new game button that calls finish game in store */}
+
+        <VStack w="full" flex="1" justifyContent="space-between">
+          <HStack gap="24px" justifyContent="center" w="full">
+            <GameBoard isPlayer={true} playerName="Gracz 1" />
+            {/* todo: Enable versus mode */}
+            {/* {gameMode === 'versus' && <GameBoard isPlayer={false} playerName="Gracz 2" />} */}
+          </HStack>
+
+          <Keyboard />
+
+          <Box alignSelf="start">
+            <SurrenderButton />
+          </Box>
+        </VStack>
+      </Layout>
     </>
-  )
+  );
 }
 
-export default App
+export default App;
