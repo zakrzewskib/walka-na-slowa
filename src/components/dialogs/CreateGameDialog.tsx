@@ -5,7 +5,6 @@ import { useAppStore } from '../../store/store';
 import type { GameMode } from '../../types';
 import { ErrorAlert } from '../alerts/ErrorAlert';
 import { Confetti } from '../animations/confetti/Confetti';
-import { SadConfetti } from '../animations/confetti/SadConfetti';
 import { CorrectWord } from '../CorrectWord';
 import { gameResultToText } from './CreateGameDialog.utils';
 import { CreateGameDialogInfo } from './CreateGameDialogInfo';
@@ -118,15 +117,16 @@ export const CreateGameDialog = () => {
 
             <CreateGameDialogInfo />
 
-            {confettiLocation &&
+            {!gameError &&
+              confettiLocation &&
               gameResult &&
               gameResult.mode === 'solo' &&
               gameResult.outcome === 'won' && <Confetti origin={confettiLocation} />}
 
-            {confettiLocation &&
+            {/* {confettiLocation &&
               gameResult &&
               gameResult.mode === 'solo' &&
-              gameResult.outcome === 'lost' && <SadConfetti origin={confettiLocation} />}
+              gameResult.outcome === 'lost' && <SadConfetti origin={confettiLocation} />} */}
 
             {isGameFinished && <CorrectWord />}
 
