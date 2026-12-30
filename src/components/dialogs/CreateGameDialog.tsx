@@ -125,10 +125,12 @@ export const CreateGameDialog = () => {
               gameResult.mode === 'solo' &&
               gameResult.outcome === 'won' && <Confetti origin={confettiLocation} />}
 
-            {/* {confettiLocation &&
+            {/* todo: Think about losing animation */}
+            {/* {!gameError &&
+              confettiLocation &&
               gameResult &&
               gameResult.mode === 'solo' &&
-              gameResult.outcome === 'lost' && <SadConfetti origin={confettiLocation} />} */}
+              gameResult.outcome === 'lost' && <EmojisFalling origin={confettiLocation} />} */}
 
             <Dialog.Footer justifyContent="center">
               <VStack>
