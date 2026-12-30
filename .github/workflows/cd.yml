@@ -1,0 +1,74 @@
+name: CD
+
+on:
+  push:
+    branches: [main, test-deploy]
+
+# Never run two deployments at once, and don't cancel one halfway through
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    needs: ci
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/test-deploy'
+    runs-on: ubuntu-latest
+    env:
+      FIREBASE_PROJECT: walka-na-slowa
+      # Cypress isn't needed for deployment
+      CYPRESS_INSTALL_BINARY: '0'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+
+      - name: Cache pnpm store
+        uses: actions/cache@v4
+        with:
+          path: ~/.pnpm-store
+          key: pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
+          restore-keys: |
+            pnpm-store-
+
+      - name: Install all dependencies
+        run: |
+          corepack enable
+          pnpm install --frozen-lockfile
+
+      - name: Install functions dependencies
+        run: npm ci
+        working-directory: functions
+
+      - name: Create production .env
+        run: |
+          printf '%s\n' "$ENV_PRODUCTION" > .env
+          # Fail early if the config is missing or points at the emulator
+          grep -q '^VITE_USE_FIREBASE_EMULATOR=false' .env
+        env:
+          ENV_PRODUCTION: ${{ vars.ENV_PRODUCTION }}
+
+      # Replaces `firebase login` and `gcloud auth application-default login`
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v3
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+
+      - name: Deploy Firestore rules and indexes
+        run: pnpm exec firebase deploy --only firestore --project "$FIREBASE_PROJECT" --non-interactive
+
+      - name: Build app and functions
+        run: |
+          pnpm build
+          pnpm functions:build:once
+
+      - name: Deploy functions
+        run: pnpm exec firebase deploy --only functions --project "$FIREBASE_PROJECT" --non-interactive
+
+      - name: Deploy hosting
+        run: pnpm exec firebase deploy --only hosting --project "$FIREBASE_PROJECT" --non-interactive

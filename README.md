@@ -85,6 +85,8 @@ To have a words config doc run `seed:dev` after you run `dev:full`. `seed:dev` r
 - Deploy functions: `pnpm exec firebase deploy --only functions`
 - Deploy hosting: `pnpm exec firebase deploy --only hosting`
 
+Deployment is also running on cd.yml pipeline.
+
 ### Test
 
 - Run `pnpm dev` and play against the real backend with all settings in the `.env` file.
@@ -103,4 +105,5 @@ To disable hoisting run: `pnpm exec firebase hosting:disable --project walka-na-
 
 ## Useful links
 
-- https://stackoverflow.com/questions/8981194/changing-git-commit-message-after-push-given-that-no-one-pulled-from-remote
+- https://stackoverflow.com/a/41987851
+-

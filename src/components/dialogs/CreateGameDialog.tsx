@@ -5,7 +5,6 @@ import { useAppStore } from '../../store/store';
 import type { GameMode } from '../../types';
 import { ErrorAlert } from '../alerts/ErrorAlert';
 import { Confetti } from '../animations/confetti/Confetti';
-import { SadConfetti } from '../animations/confetti/SadConfetti';
 import { CorrectWord } from '../CorrectWord';
 import { gameResultToText } from './CreateGameDialog.utils';
 import { CreateGameDialogInfo } from './CreateGameDialogInfo';
@@ -116,15 +115,22 @@ export const CreateGameDialog = () => {
               </Dialog.Body>
             )}
 
+            {isGameFinished && <CorrectWord />}
+
             <CreateGameDialogInfo />
 
-            {confettiLocation && gameResult?.mode === 'solo' && gameResult.outcome === 'won' ? (
-              <Confetti origin={confettiLocation} />
-            ) : (
-              <SadConfetti origin={confettiLocation} />
-            )}
+            {!gameError &&
+              confettiLocation &&
+              gameResult &&
+              gameResult.mode === 'solo' &&
+              gameResult.outcome === 'won' && <Confetti origin={confettiLocation} />}
 
-            {isGameFinished && <CorrectWord />}
+            {/* todo: Think about losing animation */}
+            {/* {!gameError &&
+              confettiLocation &&
+              gameResult &&
+              gameResult.mode === 'solo' &&
+              gameResult.outcome === 'lost' && <EmojisFalling origin={confettiLocation} />} */}
 
             <Dialog.Footer justifyContent="center">
               <VStack>
@@ -149,7 +155,7 @@ export const CreateGameDialog = () => {
                     // onClick={() => handleCreateGame('versus')}
                     loadingText="Tworzenie..."
                   >
-                    Znajdź przeciwnika (już wkrótce 👨🏼‍💻)
+                    Znajdź przeciwnika (juz wkrótce 👨🏼‍💻)
                   </Button>
                 </Stack>
                 {/* <HStack filter="grayscale(100%)">
