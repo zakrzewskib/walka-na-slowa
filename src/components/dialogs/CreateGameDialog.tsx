@@ -115,6 +115,8 @@ export const CreateGameDialog = () => {
               </Dialog.Body>
             )}
 
+            {isGameFinished && <CorrectWord />}
+
             <CreateGameDialogInfo />
 
             {!gameError &&
@@ -127,8 +129,6 @@ export const CreateGameDialog = () => {
               gameResult &&
               gameResult.mode === 'solo' &&
               gameResult.outcome === 'lost' && <SadConfetti origin={confettiLocation} />} */}
-
-            {isGameFinished && <CorrectWord />}
 
             <Dialog.Footer justifyContent="center">
               <VStack>
