@@ -11,7 +11,7 @@ import { calculateKeyboardState, isPolishLetter } from './Keyboard.utils';
 export const Keyboard = () => {
   const guesses = useAppStore((state) => state.guesses);
   const keyboardState = useMemo(() => calculateKeyboardState(guesses), [guesses]);
-  const { isDisabled, handleKey } = useGuessInput();
+  const { isDisabled, isLoading, handleKey } = useGuessInput();
 
   const getStatus = (key: KeyboardKey) =>
     isPolishLetter(key) ? keyboardState[key].status : 'unused';
@@ -34,6 +34,7 @@ export const Keyboard = () => {
               status={getStatus(key)}
               row={rowIndex}
               disabled={isDisabled}
+              isLoading={isLoading}
               onPress={handleKey}
             />
           ))}
