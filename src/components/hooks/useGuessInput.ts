@@ -133,6 +133,7 @@ function handleKeyDown(e: KeyboardEvent): void {
 export function useGuessInput() {
   // one boolean selector: the component re-renders only when the value flips
   const isDisabled = useAppStore((state) => state.isSubmittingGuess || !state.gameId);
+  const isLoading = useAppStore((state) => state.isSubmittingGuess);
 
   // handleKeyDown reads everything from the store, so the listener is attached only once
   useEffect(() => {
@@ -141,5 +142,5 @@ export function useGuessInput() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  return { isDisabled, handleKey };
+  return { isDisabled, isLoading, handleKey };
 }
