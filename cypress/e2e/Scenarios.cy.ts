@@ -138,7 +138,7 @@ describe('Scenarios - guessing', () => {
   it('rejects a word that is not in the dictionary and allows another guess', () => {
     submit(NOT_A_WORD);
 
-    cy.contains('Podane słowo nie znajduje się w naszym słowniku.', TIMEOUT).should('be.visible');
+    cy.contains('Podane słowo nie znajduje się w naszym słowniku', TIMEOUT).should('be.visible');
     guessCount().should('eq', 0);
 
     key('Backspace').should('be.enabled');

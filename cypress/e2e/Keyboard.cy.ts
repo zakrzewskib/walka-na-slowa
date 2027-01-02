@@ -110,7 +110,7 @@ describe('Keyboard - submitting', () => {
     patchStore({ submitGuess: () => Promise.reject(new Error('boom')) });
     typeWord(AVAILABLE_WORDS[0]);
     pressEnter();
-    cy.get(sel.toaster).should('contain.text', 'Nie udało się zgadnąć');
+    cy.get(sel.toaster).should('contain.text', 'Nie udało się wysłać odpowiedzi');
     key('Enter').should('be.enabled');
   });
 });

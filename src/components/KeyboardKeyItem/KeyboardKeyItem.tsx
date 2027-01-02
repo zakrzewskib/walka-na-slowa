@@ -1,4 +1,4 @@
-import { Button } from '@chakra-ui/react';
+import { Button, Spinner } from '@chakra-ui/react';
 import { memo } from 'react';
 import type { KeyboardKey, KeyboardLetterStatus } from '../../types';
 import { getKeyboardLetterAriaLabel } from '../../utils/accessibility';
@@ -16,6 +16,7 @@ interface KeyboardKeyItemProps {
   status: KeyboardLetterStatus;
   row: number;
   disabled?: boolean;
+  isLoading?: boolean;
   onPress: (key: KeyboardKey) => void;
 }
 
@@ -24,6 +25,7 @@ export const KeyboardKeyItem = memo(function KeyboardKeyItem({
   status,
   row,
   disabled,
+  isLoading,
   onPress,
 }: KeyboardKeyItemProps) {
   return (
@@ -59,7 +61,7 @@ export const KeyboardKeyItem = memo(function KeyboardKeyItem({
         fontSize: calculateFontSizeMdDown(value),
       }}
     >
-      {calculateValue(value)}
+      {isLoading && value === 'Enter' ? <Spinner /> : calculateValue(value)}
     </Button>
   );
 });

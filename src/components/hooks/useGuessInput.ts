@@ -61,15 +61,15 @@ async function submitCurrentGuess(): Promise<void> {
 
     if (err.message.includes('Word not in list')) {
       toaster.create({
-        title: 'Niepoprawne słowo',
-        description: 'Podane słowo nie znajduje się w naszym słowniku.',
+        title: 'Podane słowo nie znajduje się w naszym słowniku',
+        // description: 'Podane słowo nie znajduje się w naszym słowniku.',
         type: 'error',
         closable: true,
       });
     } else {
       toaster.create({
         title: 'Błąd',
-        description: 'Nie udało się zgadnąć. Proszę spróbować później',
+        description: 'Nie udało się wysłać odpowiedzi. Proszę spróbować później',
         type: 'error',
         closable: true,
       });
@@ -133,6 +133,7 @@ function handleKeyDown(e: KeyboardEvent): void {
 export function useGuessInput() {
   // one boolean selector: the component re-renders only when the value flips
   const isDisabled = useAppStore((state) => state.isSubmittingGuess || !state.gameId);
+  const isLoading = useAppStore((state) => state.isSubmittingGuess);
 
   // handleKeyDown reads everything from the store, so the listener is attached only once
   useEffect(() => {
@@ -141,5 +142,5 @@ export function useGuessInput() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  return { isDisabled, handleKey };
+  return { isDisabled, isLoading, handleKey };
 }
