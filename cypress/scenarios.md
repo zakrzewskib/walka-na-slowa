@@ -60,7 +60,7 @@
 
 **Expected result:**
 
-- User sees popup with text 'Podane słowo nie znajduje się w naszym słowniku.'
+- User sees popup with text 'Podane słowo nie znajduje się w naszym słowniku'
 - User can delete guess and guess again
 
 ## User submits word that exists in polish dictionary
